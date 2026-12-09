@@ -1,0 +1,124 @@
+{
+  "cities": {
+    "rows": 25,
+    "columns": 5,
+    "duplicate_rows": 0,
+    "missing_cells": 2,
+    "missing_by_column": {
+      "AverageIncome": 2
+    }
+  },
+  "customers": {
+    "rows": 11184,
+    "columns": 13,
+    "duplicate_rows": 0,
+    "missing_cells": 3499,
+    "missing_by_column": {
+      "Gender": 114,
+      "Phone": 552,
+      "Email": 302,
+      "State": 166,
+      "Pincode": 261,
+      "RegistrationDate": 1876,
+      "PreferredCuisine": 228
+    }
+  },
+  "restaurants": {
+    "rows": 1127,
+    "columns": 13,
+    "duplicate_rows": 0,
+    "missing_cells": 24,
+    "missing_by_column": {
+      "Cuisine": 11,
+      "AverageCost": 13
+    }
+  },
+  "menu": {
+    "rows": 8444,
+    "columns": 8,
+    "duplicate_rows": 0,
+    "missing_cells": 208,
+    "missing_by_column": {
+      "Price": 85,
+      "Calories": 123
+    }
+  },
+  "delivery_partners": {
+    "rows": 1890,
+    "columns": 10,
+    "duplicate_rows": 0,
+    "missing_cells": 355,
+    "missing_by_column": {
+      "JoiningDate": 328,
+      "AverageDeliveryTime": 27
+    }
+  },
+  "promotions": {
+    "rows": 276,
+    "columns": 6,
+    "duplicate_rows": 0,
+    "missing_cells": 0,
+    "missing_by_column": {}
+  },
+  "orders": {
+    "rows": 16863,
+    "columns": 15,
+    "duplicate_rows": 0,
+    "missing_cells": 11989,
+    "missing_by_column": {
+      "DeliveryTimeMinutes": 224,
+      "FoodCost": 139,
+      "CouponCode": 11361,
+      "FinalAmount": 265
+    }
+  },
+  "order_items": {
+    "rows": 34892,
+    "columns": 6,
+    "duplicate_rows": 0,
+    "missing_cells": 688,
+    "missing_by_column": {
+      "Quantity": 326,
+      "TotalPrice": 362
+    }
+  },
+  "payments": {
+    "rows": 16867,
+    "columns": 6,
+    "duplicate_rows": 0,
+    "missing_cells": 150,
+    "missing_by_column": {
+      "TransactionID": 150
+    }
+  },
+  "customer_feedback": {
+    "rows": 11637,
+    "columns": 7,
+    "duplicate_rows": 0,
+    "missing_cells": 345,
+    "missing_by_column": {
+      "CustomerRating": 236,
+      "DeliveryRating": 109
+    }
+  },
+  "weather": {
+    "rows": 18173,
+    "columns": 7,
+    "duplicate_rows": 0,
+    "missing_cells": 457,
+    "missing_by_column": {
+      "Rainfall": 268,
+      "Humidity": 189
+    }
+  },
+  "traffic": {
+    "rows": 18335,
+    "columns": 6,
+    "duplicate_rows": 0,
+    "missing_cells": 333,
+    "missing_by_column": {
+      "TrafficLevel": 147,
+      "AverageSpeed": 186
+    }
+  }
+}

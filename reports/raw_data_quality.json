@@ -1,0 +1,118 @@
+{
+  "cities": {
+    "rows": 25,
+    "columns": 5,
+    "duplicate_rows": 0,
+    "missing_cells": 2,
+    "missing_by_column": {
+      "AverageIncome": 2
+    }
+  },
+  "customers": {
+    "rows": 12180,
+    "columns": 13,
+    "duplicate_rows": 180,
+    "missing_cells": 1319,
+    "missing_by_column": {
+      "Age": 170,
+      "Gender": 122,
+      "Phone": 144,
+      "Email": 332,
+      "State": 186,
+      "Membership": 120,
+      "PreferredCuisine": 245
+    }
+  },
+  "restaurants": {
+    "rows": 1200,
+    "columns": 13,
+    "duplicate_rows": 0,
+    "missing_cells": 34,
+    "missing_by_column": {
+      "Cuisine": 12,
+      "Rating": 22
+    }
+  },
+  "menu": {
+    "rows": 8997,
+    "columns": 8,
+    "duplicate_rows": 0,
+    "missing_cells": 132,
+    "missing_by_column": {
+      "Calories": 132
+    }
+  },
+  "delivery_partners": {
+    "rows": 2000,
+    "columns": 10,
+    "duplicate_rows": 0,
+    "missing_cells": 34,
+    "missing_by_column": {
+      "Rating": 34
+    }
+  },
+  "promotions": {
+    "rows": 300,
+    "columns": 6,
+    "duplicate_rows": 0,
+    "missing_cells": 0,
+    "missing_by_column": {}
+  },
+  "orders": {
+    "rows": 20705,
+    "columns": 15,
+    "duplicate_rows": 205,
+    "missing_cells": 13748,
+    "missing_by_column": {
+      "CouponCode": 13421,
+      "FinalAmount": 327
+    }
+  },
+  "order_items": {
+    "rows": 42378,
+    "columns": 6,
+    "duplicate_rows": 0,
+    "missing_cells": 435,
+    "missing_by_column": {
+      "TotalPrice": 435
+    }
+  },
+  "payments": {
+    "rows": 20493,
+    "columns": 6,
+    "duplicate_rows": 0,
+    "missing_cells": 183,
+    "missing_by_column": {
+      "TransactionID": 183
+    }
+  },
+  "customer_feedback": {
+    "rows": 14200,
+    "columns": 7,
+    "duplicate_rows": 0,
+    "missing_cells": 1352,
+    "missing_by_column": {
+      "CustomerRating": 294,
+      "Review": 1058
+    }
+  },
+  "weather": {
+    "rows": 18264,
+    "columns": 7,
+    "duplicate_rows": 0,
+    "missing_cells": 360,
+    "missing_by_column": {
+      "City": 91,
+      "Rainfall": 269
+    }
+  },
+  "traffic": {
+    "rows": 18335,
+    "columns": 6,
+    "duplicate_rows": 0,
+    "missing_cells": 147,
+    "missing_by_column": {
+      "TrafficLevel": 147
+    }
+  }
+}

@@ -1,0 +1,39 @@
+Total Revenue =
+SUM(orders[FinalAmount])
+
+Total Orders =
+DISTINCTCOUNT(orders[OrderID])
+
+Average Delivery Time =
+AVERAGE(orders[DeliveryTimeMinutes])
+
+Average Rating =
+AVERAGE(customer_feedback[CustomerRating])
+
+Active Customers =
+CALCULATE(
+    DISTINCTCOUNT(orders[CustomerID]),
+    KEEPERFILTERS(orders[OrderDate] >= EDATE(MAX(orders[OrderDate]), -3))
+)
+
+Late Delivery % =
+DIVIDE(
+    CALCULATE(
+        DISTINCTCOUNT(orders[OrderID]),
+        orders[DeliveryTimeMinutes] > 40
+    ),
+    DISTINCTCOUNT(orders[OrderID])
+)
+
+Cancellation Rate % =
+DIVIDE(
+    CALCULATE(
+        DISTINCTCOUNT(orders[OrderID]),
+        orders[OrderStatus] = "Cancelled"
+    ),
+    DISTINCTCOUNT(orders[OrderID])
+)
+
+Monthly Revenue =
+CALCULATE([Total Revenue], DATESMTD(orders[OrderDate]))
+

@@ -1,0 +1,154 @@
+# Zomato Business Intelligence & Delivery Time Prediction Platform
+
+An end-to-end analytics and machine learning project covering database design,
+SQL analysis, Python data processing, exploratory analysis, predictive modeling,
+and executive reporting.
+
+## Project Structure
+
+```text
+Zomato_Business_Intelligence_Project/
+├── data/
+│   ├── raw/
+│   └── cleaned/
+├── sql/
+│   ├── schema.sql
+│   └── business_queries.sql
+├── notebooks/
+│   ├── 01_data_cleaning.ipynb
+│   ├── 02_eda.ipynb
+│   ├── 03_feature_engineering.ipynb
+│   ├── 04_delivery_time_model.ipynb
+│   └── 05_churn_model.ipynb
+├── src/
+│   ├── ingest.py
+│   ├── clean.py
+│   ├── features.py
+│   ├── model_delivery.py
+│   └── model_churn.py
+├── models/
+├── reports/
+├── powerbi/
+├── images/
+└── documentation/
+```
+
+## Datasets
+
+The raw data contains 12 interconnected CSV datasets: cities, customers,
+restaurants, menu, delivery partners, orders, order items, payments, promotions,
+customer feedback, weather, and traffic.
+
+## Workflow
+
+1. Load and validate the raw datasets.
+2. Clean and normalize the data.
+3. Create the relational database and run business SQL queries.
+4. Engineer features and perform EDA.
+5. Train and compare delivery-time and customer-churn models.
+6. Build the six-page Power BI dashboard.
+7. Publish reports and stakeholder-ready findings.
+
+## Architecture
+
+The pipeline follows the following order:
+
+`Raw CSVs -> ingestion/profile -> cleaning/orphan removal -> feature engineering
+-> analytical base table -> EDA -> two model families -> reports/artifacts`
+
+Primary source tables are kept in `data/cleaned/` and the order-level analytical
+dataset is `data/cleaned/analytical_base.csv`.
+
+## Installation
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+```
+
+Power BI Desktop is a Windows-only authoring application and is not required to
+run the Python pipeline.
+
+## Usage
+
+Run the complete pipeline:
+
+```bash
+python main.py
+```
+
+The cleaned tables, 30 EDA charts, model exports, comparisons, and pipeline
+summary will be refreshed automatically. The database DDL and business query
+bank are in `sql/`.
+
+## SQL Query Highlights
+
+The SQL deliverable includes 20+ saved queries covering joins, CASE expressions,
+scalar/correlated subqueries, CTEs, window functions, reusable views, date
+functions, and weather/traffic joins.
+
+## EDA Highlights
+
+The pipeline produces 15 Matplotlib charts and 15 Seaborn visualizations. Key
+outputs include revenue by city/cuisine, order peaks, delivery distributions,
+traffic/rain impacts, membership behavior, and cancellation patterns.
+
+## Machine Learning Summary
+
+The delivery model compares Linear Regression, Decision Tree, Random Forest,
+and Gradient Boosting with held-out metrics plus cross-validation and tuning
+of the strongest tree-based candidates. The churn model compares Logistic
+Regression, Decision Tree, Random Forest, and Gradient Boosting with
+class-aware training, confusion matrix, ROC curve, and feature importance.
+
+## Run the Complete Pipeline
+
+```bash
+pip install -r requirements.txt
+python main.py
+```
+
+The pipeline creates cleaned CSVs, 30 EDA charts, model artifacts, prediction
+exports, metrics, and a JSON pipeline summary.
+
+## Key Outputs
+
+- Cleaned data: `data/cleaned/`
+- SQL: `sql/schema.sql` and `sql/business_queries.sql`
+- Jupyter notebooks: `notebooks/`
+- Python modules: `src/`
+- Model artifacts: `models/`
+- Charts: `images/`
+- Reports and presentation: `reports/`
+
+## Measured Results
+
+- Churn: Gradient Boosting was selected with F1 approximately 0.939.
+- Delivery: tuned Random Forest was selected with R2 approximately 0.303 and
+  held-out RMSE approximately 8.85 minutes after outlier handling.
+- The delivery result does not meet the PRD targets of R2 >= 0.75 and
+  RMSE <= 6 minutes. The reported limitation should be addressed with stronger
+  route, distance, preparation, dispatch, and real-time traffic features.
+
+## Power BI
+
+A `.pbix` file requires Power BI Desktop. The `powerbi/` folder documents the
+six required pages, data sources, slicers, and starter DAX measures.
+
+The dashboard should be authored in Power BI Desktop from the cleaned star-
+schema-ready tables. Use the documentation in `powerbi/`, including the
+Power BI theme and starter DAX measures.
+
+## Future Improvements
+
+- Add geocoded customer coordinates and road-distance or route-time features.
+- Integrate dispatch timestamps and restaurant preparation-stage timestamps.
+- Add live traffic and weather feeds.
+- Add scheduled retraining and data-quality monitoring.
+- Publish the dashboard to a governed Power BI workspace.
+
+## License
+
+MIT License - see [LICENSE](LICENSE).
+

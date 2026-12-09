@@ -1,0 +1,22 @@
+{
+  "name": "Zomato Analytics",
+  "dataColors": ["#E32219", "#4D4D4D", "#F5A623", "#27AE60", "#4A90E2", "#9B51E0"],
+  "background": "#FFFFFF",
+  "foreground": "#4D4D4D",
+  "tableAccent": "#E32219",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [{
+          "fontFamily": "Segoe UI",
+          "fontSize": 12,
+          "bold": true
+        }],
+        "labels": [{
+          "fontFamily": "Segoe UI",
+          "fontSize": 10
+        }]
+      }
+    }
+  }
+}

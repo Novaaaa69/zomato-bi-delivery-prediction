@@ -1,0 +1,11 @@
+Feature,Importance
+numeric__AverageBasketValue,0.27646061495664614
+numeric__CustomerLifetimeValue,0.16933535159590637
+numeric__Recency,0.16819039417149484
+numeric__Age,0.11818741325828383
+categorical__City_Ludhiana,0.022331019666141018
+categorical__PreferredCuisine_Italian,0.013058422986404588
+categorical__PreferredCuisine_Desserts,0.0130290718984328
+categorical__PreferredCuisine_Mughlai,0.012856316374665833
+numeric__OrderFrequency,0.012463290023697286
+categorical__PreferredCuisine_South Indian,0.01219425295589655

@@ -1,0 +1,331 @@
+{
+  "raw_profile": {
+    "cities": {
+      "rows": 25,
+      "columns": 5,
+      "duplicate_rows": 0,
+      "missing_cells": 2,
+      "missing_by_column": {
+        "AverageIncome": 2
+      }
+    },
+    "customers": {
+      "rows": 12180,
+      "columns": 13,
+      "duplicate_rows": 180,
+      "missing_cells": 1319,
+      "missing_by_column": {
+        "Age": 170,
+        "Gender": 122,
+        "Phone": 144,
+        "Email": 332,
+        "State": 186,
+        "Membership": 120,
+        "PreferredCuisine": 245
+      }
+    },
+    "restaurants": {
+      "rows": 1200,
+      "columns": 13,
+      "duplicate_rows": 0,
+      "missing_cells": 34,
+      "missing_by_column": {
+        "Cuisine": 12,
+        "Rating": 22
+      }
+    },
+    "menu": {
+      "rows": 8997,
+      "columns": 8,
+      "duplicate_rows": 0,
+      "missing_cells": 132,
+      "missing_by_column": {
+        "Calories": 132
+      }
+    },
+    "delivery_partners": {
+      "rows": 2000,
+      "columns": 10,
+      "duplicate_rows": 0,
+      "missing_cells": 34,
+      "missing_by_column": {
+        "Rating": 34
+      }
+    },
+    "promotions": {
+      "rows": 300,
+      "columns": 6,
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "missing_by_column": {}
+    },
+    "orders": {
+      "rows": 20705,
+      "columns": 15,
+      "duplicate_rows": 205,
+      "missing_cells": 13748,
+      "missing_by_column": {
+        "CouponCode": 13421,
+        "FinalAmount": 327
+      }
+    },
+    "order_items": {
+      "rows": 42378,
+      "columns": 6,
+      "duplicate_rows": 0,
+      "missing_cells": 435,
+      "missing_by_column": {
+        "TotalPrice": 435
+      }
+    },
+    "payments": {
+      "rows": 20493,
+      "columns": 6,
+      "duplicate_rows": 0,
+      "missing_cells": 183,
+      "missing_by_column": {
+        "TransactionID": 183
+      }
+    },
+    "customer_feedback": {
+      "rows": 14200,
+      "columns": 7,
+      "duplicate_rows": 0,
+      "missing_cells": 1352,
+      "missing_by_column": {
+        "CustomerRating": 294,
+        "Review": 1058
+      }
+    },
+    "weather": {
+      "rows": 18264,
+      "columns": 7,
+      "duplicate_rows": 0,
+      "missing_cells": 360,
+      "missing_by_column": {
+        "City": 91,
+        "Rainfall": 269
+      }
+    },
+    "traffic": {
+      "rows": 18335,
+      "columns": 6,
+      "duplicate_rows": 0,
+      "missing_cells": 147,
+      "missing_by_column": {
+        "TrafficLevel": 147
+      }
+    }
+  },
+  "cleaned_profile": {
+    "cities": {
+      "rows": 25,
+      "columns": 5,
+      "duplicate_rows": 0,
+      "missing_cells": 2,
+      "missing_by_column": {
+        "AverageIncome": 2
+      }
+    },
+    "customers": {
+      "rows": 11184,
+      "columns": 13,
+      "duplicate_rows": 0,
+      "missing_cells": 3499,
+      "missing_by_column": {
+        "Gender": 114,
+        "Phone": 552,
+        "Email": 302,
+        "State": 166,
+        "Pincode": 261,
+        "RegistrationDate": 1876,
+        "PreferredCuisine": 228
+      }
+    },
+    "restaurants": {
+      "rows": 1127,
+      "columns": 13,
+      "duplicate_rows": 0,
+      "missing_cells": 24,
+      "missing_by_column": {
+        "Cuisine": 11,
+        "AverageCost": 13
+      }
+    },
+    "menu": {
+      "rows": 8444,
+      "columns": 8,
+      "duplicate_rows": 0,
+      "missing_cells": 208,
+      "missing_by_column": {
+        "Price": 85,
+        "Calories": 123
+      }
+    },
+    "delivery_partners": {
+      "rows": 1890,
+      "columns": 10,
+      "duplicate_rows": 0,
+      "missing_cells": 355,
+      "missing_by_column": {
+        "JoiningDate": 328,
+        "AverageDeliveryTime": 27
+      }
+    },
+    "promotions": {
+      "rows": 276,
+      "columns": 6,
+      "duplicate_rows": 0,
+      "missing_cells": 0,
+      "missing_by_column": {}
+    },
+    "orders": {
+      "rows": 16863,
+      "columns": 15,
+      "duplicate_rows": 0,
+      "missing_cells": 11989,
+      "missing_by_column": {
+        "DeliveryTimeMinutes": 224,
+        "FoodCost": 139,
+        "CouponCode": 11361,
+        "FinalAmount": 265
+      }
+    },
+    "order_items": {
+      "rows": 34892,
+      "columns": 6,
+      "duplicate_rows": 0,
+      "missing_cells": 688,
+      "missing_by_column": {
+        "Quantity": 326,
+        "TotalPrice": 362
+      }
+    },
+    "payments": {
+      "rows": 16867,
+      "columns": 6,
+      "duplicate_rows": 0,
+      "missing_cells": 150,
+      "missing_by_column": {
+        "TransactionID": 150
+      }
+    },
+    "customer_feedback": {
+      "rows": 11637,
+      "columns": 7,
+      "duplicate_rows": 0,
+      "missing_cells": 345,
+      "missing_by_column": {
+        "CustomerRating": 236,
+        "DeliveryRating": 109
+      }
+    },
+    "weather": {
+      "rows": 18173,
+      "columns": 7,
+      "duplicate_rows": 0,
+      "missing_cells": 457,
+      "missing_by_column": {
+        "Rainfall": 268,
+        "Humidity": 189
+      }
+    },
+    "traffic": {
+      "rows": 18335,
+      "columns": 6,
+      "duplicate_rows": 0,
+      "missing_cells": 333,
+      "missing_by_column": {
+        "TrafficLevel": 147,
+        "AverageSpeed": 186
+      }
+    }
+  },
+  "eda": {
+    "matplotlib_charts": 15,
+    "seaborn_charts": 15,
+    "image_count": 33
+  },
+  "delivery": {
+    "results": {
+      "LinearRegression": {
+        "MAE": 8.254947938046259,
+        "MSE": 113.57849625792902,
+        "RMSE": 10.657321251511986,
+        "R2": -0.010626896925499008,
+        "CV_RMSE": 10.447969681213197
+      },
+      "DecisionTree": {
+        "MAE": 8.13787317316071,
+        "MSE": 111.31917707951702,
+        "RMSE": 10.550790353310838,
+        "R2": 0.009476633281992997,
+        "CV_RMSE": 10.817787642968069
+      },
+      "RandomForest": {
+        "MAE": 7.712397038031383,
+        "MSE": 98.10212077000352,
+        "RMSE": 9.904651471404915,
+        "R2": 0.12708263305011114,
+        "CV_RMSE": 9.95434923313831,
+        "TunedRMSE": 8.851873109656227,
+        "TunedR2": 0.30278760808796557,
+        "BestParams": {
+          "model__n_estimators": 120,
+          "model__min_samples_leaf": 1,
+          "model__max_depth": null
+        }
+      },
+      "GradientBoosting": {
+        "MAE": 8.110817830878897,
+        "MSE": 108.93361515148094,
+        "RMSE": 10.437126767050447,
+        "R2": 0.030703477519124722,
+        "CV_RMSE": 10.337666952110943,
+        "TunedRMSE": 10.375919492795482,
+        "TunedR2": 0.04203878817551132,
+        "BestParams": {
+          "model__n_estimators": 180,
+          "model__max_depth": 3,
+          "model__learning_rate": 0.07
+        }
+      }
+    },
+    "best_model": "RandomForest",
+    "test_rows": 2477
+  },
+  "churn": {
+    "results": {
+      "LogisticRegression": {
+        "Accuracy": 0.5073759499329459,
+        "Precision": 0.887709991158267,
+        "Recall": 0.5073269327943406,
+        "F1": 0.6456591639871383,
+        "ROC_AUC": 0.4974959947667563
+      },
+      "DecisionTree": {
+        "Accuracy": 0.356727760393384,
+        "Precision": 0.8868194842406877,
+        "Recall": 0.31278423446184944,
+        "F1": 0.46245797534553607,
+        "ROC_AUC": 0.5080320105291608
+      },
+      "RandomForest": {
+        "Accuracy": 0.705409029950827,
+        "Precision": 0.8909952606635071,
+        "Recall": 0.7599797877716018,
+        "F1": 0.8202890646304881,
+        "ROC_AUC": 0.5137245339632027
+      },
+      "GradientBoosting": {
+        "Accuracy": 0.8851139919535091,
+        "Precision": 0.8850626118067979,
+        "Recall": 1.0,
+        "F1": 0.9390272835112693,
+        "ROC_AUC": 0.5004054196975217
+      }
+    },
+    "best_model": "GradientBoosting",
+    "test_rows": 2237
+  }
+}
