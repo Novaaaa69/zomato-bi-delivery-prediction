@@ -1,5 +1,9 @@
 # Zomato Business Intelligence & Delivery Time Prediction Platform
 
+## GitHub Repository
+
+https://github.com/Novaaaa69/zomato-bi-delivery-prediction
+
 An end-to-end analytics and machine learning project covering database design,
 SQL analysis, Python data processing, exploratory analysis, predictive modeling,
 and executive reporting.
