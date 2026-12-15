@@ -133,7 +133,10 @@ def clean_datasets(frames: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
 
     traffic = cleaned["traffic"]
     traffic["Date"] = parse_mixed_date(traffic["Date"])
-    traffic["Time"] = pd.to_datetime(traffic["Time"].astype("string"), format="%H:%M", errors="coerce").dt.time
+    traffic_time = traffic["Time"].astype("string")
+    traffic["Time"] = pd.to_datetime(
+        traffic_time, format="%H:%M:%S", errors="coerce"
+    ).fillna(pd.to_datetime(traffic_time, format="%H:%M", errors="coerce")).dt.time
     traffic["AverageSpeed"] = numeric_with_bounds(traffic["AverageSpeed"], 0)
     traffic = traffic.drop_duplicates(subset=["TrafficID"])
 

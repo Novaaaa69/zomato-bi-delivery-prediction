@@ -50,7 +50,7 @@ customer feedback, weather, and traffic.
 3. Create the relational database and run business SQL queries.
 4. Engineer features and perform EDA.
 5. Train and compare delivery-time and customer-churn models.
-6. Build the six-page Power BI dashboard.
+6. Review the completed six-page Power BI dashboard in `powerbi/zomato_dashboard.pbix`.
 7. Publish reports and stakeholder-ready findings.
 
 ## Architecture
@@ -128,21 +128,23 @@ exports, metrics, and a JSON pipeline summary.
 
 ## Measured Results
 
-- Churn: Gradient Boosting was selected with F1 approximately 0.939.
-- Delivery: tuned Random Forest was selected with R2 approximately 0.303 and
-  held-out RMSE approximately 8.85 minutes after outlier handling.
+- Churn: no useful signal was found. The all-churn baseline has F1
+  approximately 0.939, while the best model ROC-AUC is approximately 0.536;
+  do not use this model for customer targeting.
+- Delivery: the Gradient Boosting candidate selected by training cross-
+  validation scored R2 approximately -0.006 and RMSE approximately 10.45
+  minutes, slightly worse than the train-mean baseline (R2 approximately
+  -0.001, RMSE approximately 10.42 minutes). It is not a useful predictor.
 - The delivery result does not meet the PRD targets of R2 >= 0.75 and
-  RMSE <= 6 minutes. The reported limitation should be addressed with stronger
-  route, distance, preparation, dispatch, and real-time traffic features.
+  RMSE <= 6 minutes. Better route distance, preparation, dispatch, and
+  time-aligned traffic data are needed before deployment.
 
 ## Power BI
 
-A `.pbix` file requires Power BI Desktop. The `powerbi/` folder documents the
-six required pages, data sources, slicers, and starter DAX measures.
-
-The dashboard should be authored in Power BI Desktop from the cleaned star-
-schema-ready tables. Use the documentation in `powerbi/`, including the
-Power BI theme and starter DAX measures.
+The completed six-page report is saved at
+[`powerbi/zomato_dashboard.pbix`](powerbi/zomato_dashboard.pbix). The `powerbi/`
+folder also contains the dashboard documentation, theme, and starter DAX
+measures. Open the PBIX in Power BI Desktop to explore the report.
 
 ## Future Improvements
 

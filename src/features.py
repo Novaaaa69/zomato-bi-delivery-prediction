@@ -63,9 +63,21 @@ def build_analytical_base(cleaned_dir: Path) -> pd.DataFrame:
     weather["Date"] = pd.to_datetime(weather["Date"], errors="coerce")
     weather = weather.rename(columns={"City": "WeatherCity"})
     weather["WeatherCity"] = weather["WeatherCity"].astype("string")
+    weather = weather.groupby(
+        ["WeatherCity", "Date"], as_index=False
+    ).agg(
+        Rainfall=("Rainfall", "mean"),
+        Temperature=("Temperature", "mean"),
+        Humidity=("Humidity", "mean"),
+        WeatherCondition=(
+            "WeatherCondition",
+            lambda values: values.mode().iloc[0] if not values.mode().empty else pd.NA,
+        ),
+    )
     base = base.merge(
         weather[["WeatherCity", "Date", "Rainfall", "Temperature", "Humidity", "WeatherCondition"]],
         left_on=["City_restaurant", "OrderDate"], right_on=["WeatherCity", "Date"], how="left",
+        validate="many_to_one",
     )
     base["RainImpact"] = pd.cut(
         base["Rainfall"], bins=[-np.inf, 0, 10, 30, np.inf],
@@ -74,18 +86,30 @@ def build_analytical_base(cleaned_dir: Path) -> pd.DataFrame:
 
     traffic = data["traffic"].copy()
     traffic["Date"] = pd.to_datetime(traffic["Date"], errors="coerce")
-    traffic["TrafficHour"] = pd.to_datetime(
-        traffic["Time"].astype("string"), format="%H:%M", errors="coerce"
-    ).dt.hour
+    traffic_time = traffic["Time"].astype("string")
+    traffic_time_parsed = pd.to_datetime(
+        traffic_time, format="%H:%M:%S", errors="coerce"
+    ).fillna(pd.to_datetime(traffic_time, format="%H:%M", errors="coerce"))
+    traffic["TrafficHour"] = traffic_time_parsed.dt.hour
     traffic = traffic.rename(columns={"City": "TrafficCity"})
     traffic["TrafficCity"] = traffic["TrafficCity"].astype("string")
+    traffic = traffic.groupby(
+        ["TrafficCity", "Date", "TrafficHour"], as_index=False
+    ).agg(
+        TrafficLevel=(
+            "TrafficLevel",
+            lambda values: values.mode().iloc[0] if not values.mode().empty else pd.NA,
+        ),
+        AverageSpeed=("AverageSpeed", "mean"),
+    )
     base = base.merge(
         traffic[["TrafficCity", "Date", "TrafficHour", "TrafficLevel", "AverageSpeed"]],
         left_on=["City_restaurant", "OrderDate", "OrderHour"],
         right_on=["TrafficCity", "Date", "TrafficHour"], how="left",
+        validate="many_to_one",
     )
     base["TrafficScore"] = base["TrafficLevel"].map(
-        {"Low": 1, "Moderate": 2, "High": 3}
+        {"Low": 1, "Moderate": 2, "High": 3, "Severe": 4}
     ).fillna(2)
 
     feedback = data["customer_feedback"].groupby("OrderID").agg(
@@ -97,6 +121,8 @@ def build_analytical_base(cleaned_dir: Path) -> pd.DataFrame:
     base["AverageRating"] = base[
         ["CustomerRating", "DeliveryRating", "FoodRating"]
     ].mean(axis=1)
+    if len(base) != len(orders) or not base["OrderID"].is_unique:
+        raise ValueError("Analytical base must contain exactly one row per order")
     return base
 
 

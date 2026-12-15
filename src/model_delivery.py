@@ -27,8 +27,7 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
     ].copy()
     features = [
         "TrafficScore", "RainImpact", "PeakHour", "WeekendOrder",
-        "CustomerTenure", "AverageBasketValue", "OrderFrequency",
-        "RestaurantPopularity", "DeliveryEfficiency", "FinalAmount",
+        "CustomerTenure", "FinalAmount",
         "Cuisine", "VehicleType", "WeatherCondition", "TrafficLevel",
         "City_restaurant",
     ]
@@ -72,7 +71,7 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         }
         fitted[name] = pipeline
 
-    top_two = sorted(results, key=lambda name: results[name]["R2"], reverse=True)[:2]
+    top_two = sorted(results, key=lambda name: results[name]["CV_RMSE"])[:2]
     tuning_params = {
         "RandomForest": {
             "model__n_estimators": [80, 120],
@@ -101,16 +100,24 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         tuned = search.best_estimator_
         prediction = tuned.predict(X_test)
         fitted[name] = tuned
+        results[name]["TunedCV_RMSE"] = float(-search.best_score_)
         results[name]["TunedRMSE"] = float(np.sqrt(mean_squared_error(y_test, prediction)))
         results[name]["TunedR2"] = float(r2_score(y_test, prediction))
         results[name]["BestParams"] = search.best_params_
 
-    best_name = max(
+    best_name = min(
         results,
-        key=lambda name: results[name].get("TunedR2", results[name]["R2"]),
+        key=lambda name: results[name].get("TunedCV_RMSE", results[name]["CV_RMSE"]),
     )
     best_model = fitted[best_name]
     prediction = best_model.predict(X_test)
+    baseline_prediction = np.full(len(y_test), float(y_train.mean()))
+    baseline_metrics = {
+        "MAE": float(mean_absolute_error(y_test, baseline_prediction)),
+        "RMSE": float(np.sqrt(mean_squared_error(y_test, baseline_prediction))),
+        "R2": float(r2_score(y_test, baseline_prediction)),
+    }
+    results["MeanBaseline"] = baseline_metrics
     (project_dir / "models").mkdir(parents=True, exist_ok=True)
     joblib.dump(best_model, project_dir / "models" / "delivery_time_best_model.pkl")
     reports_dir = project_dir / "reports"
@@ -147,4 +154,17 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
             "Importance": model_estimator,
         }).sort_values("Importance", ascending=False).head(20)
         importance.to_csv(reports_dir / "delivery_feature_importance.csv", index=False)
-    return {"results": results, "best_model": best_name, "test_rows": len(X_test)}
+    else:
+        importance_path = reports_dir / "delivery_feature_importance.csv"
+        if importance_path.exists():
+            importance_path.unlink()
+    return {
+        "results": results,
+        "best_model": best_name,
+        "selection_metric": "training_cross_validated_RMSE",
+        "baseline": baseline_metrics,
+        "beats_baseline": baseline_metrics["RMSE"] > results[best_name].get(
+            "TunedRMSE", results[best_name]["RMSE"]
+        ),
+        "test_rows": len(X_test),
+    }

@@ -1,29 +1,51 @@
+-- Create each measure separately with Modeling > New measure.
+-- Confirm orders[OrderDate] is typed as Date in Power BI.
+
 Total Revenue =
-SUM(orders[FinalAmount])
+CALCULATE(
+    SUM(orders[FinalAmount]),
+    orders[OrderStatus] = "Delivered"
+)
 
 Total Orders =
 DISTINCTCOUNT(orders[OrderID])
 
+Delivered Orders =
+CALCULATE(
+    DISTINCTCOUNT(orders[OrderID]),
+    orders[OrderStatus] = "Delivered"
+)
+
 Average Delivery Time =
-AVERAGE(orders[DeliveryTimeMinutes])
+CALCULATE(
+    AVERAGE(orders[DeliveryTimeMinutes]),
+    orders[OrderStatus] = "Delivered"
+)
 
 Average Rating =
 AVERAGE(customer_feedback[CustomerRating])
 
 Active Customers =
+VAR SnapshotDate = MAX(orders[OrderDate])
+RETURN
+    CALCULATE(
+        DISTINCTCOUNT(orders[CustomerID]),
+        FILTER(
+            ALL(orders[OrderDate]),
+            orders[OrderDate] > EDATE(SnapshotDate, -3)
+                && orders[OrderDate] <= SnapshotDate
+        )
+    )
+
+Late Delivery Orders =
 CALCULATE(
-    DISTINCTCOUNT(orders[CustomerID]),
-    KEEPERFILTERS(orders[OrderDate] >= EDATE(MAX(orders[OrderDate]), -3))
+    DISTINCTCOUNT(orders[OrderID]),
+    orders[OrderStatus] = "Delivered",
+    orders[DeliveryTimeMinutes] > 40
 )
 
 Late Delivery % =
-DIVIDE(
-    CALCULATE(
-        DISTINCTCOUNT(orders[OrderID]),
-        orders[DeliveryTimeMinutes] > 40
-    ),
-    DISTINCTCOUNT(orders[OrderID])
-)
+DIVIDE([Late Delivery Orders], [Delivered Orders], 0)
 
 Cancellation Rate % =
 DIVIDE(
@@ -31,9 +53,18 @@ DIVIDE(
         DISTINCTCOUNT(orders[OrderID]),
         orders[OrderStatus] = "Cancelled"
     ),
-    DISTINCTCOUNT(orders[OrderID])
+    [Total Orders],
+    0
 )
 
-Monthly Revenue =
-CALCULATE([Total Revenue], DATESMTD(orders[OrderDate]))
+Average Delivered Order Value =
+DIVIDE([Total Revenue], [Delivered Orders], 0)
 
+Total Discount =
+SUM(orders[Discount])
+
+Revenue MTD =
+CALCULATE(
+    [Total Revenue],
+    DATESMTD(orders[OrderDate])
+)

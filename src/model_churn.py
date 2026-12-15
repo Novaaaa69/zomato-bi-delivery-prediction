@@ -16,7 +16,16 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, confusion_matrix
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    balanced_accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 
 def train_churn_model(cleaned_dir: Path, project_dir: Path) -> dict:
@@ -35,19 +44,17 @@ def train_churn_model(cleaned_dir: Path, project_dir: Path) -> dict:
         & (customer_orders["OrderDate"] <= snapshot)
     ]
     active_after = set(after["CustomerID"])
-    frame = customers.copy()
-    frame["Churn"] = (~frame["CustomerID"].isin(active_after)).astype(int)
     history = before.groupby("CustomerID").agg(
         OrderFrequency=("OrderID", "count"),
         AverageBasketValue=("FinalAmount", "mean"),
         CustomerLifetimeValue=("FinalAmount", "sum"),
         LastOrderDate=("OrderDate", "max"),
     ).reset_index()
-    frame = frame.merge(history, on="CustomerID", how="left")
-    frame["OrderFrequency"] = frame["OrderFrequency"].fillna(0)
+    frame = customers.merge(history, on="CustomerID", how="inner")
+    frame["Churn"] = (~frame["CustomerID"].isin(active_after)).astype(int)
     frame["AverageBasketValue"] = frame["AverageBasketValue"].fillna(0)
     frame["CustomerLifetimeValue"] = frame["CustomerLifetimeValue"].fillna(0)
-    frame["Recency"] = (snapshot - frame["LastOrderDate"]).dt.days.fillna(365)
+    frame["Recency"] = (cutoff - frame["LastOrderDate"]).dt.days
     frame["Age"] = pd.to_numeric(frame["Age"], errors="coerce")
 
     features = ["Age", "City", "Membership", "PreferredCuisine", "OrderFrequency",
@@ -77,6 +84,18 @@ def train_churn_model(cleaned_dir: Path, project_dir: Path) -> dict:
         X, y, test_size=0.2, random_state=42, stratify=y,
     )
     results, fitted, probabilities = {}, {}, {}
+    baseline_prediction = pd.Series(1, index=y_test.index)
+    baseline_scores = pd.Series(1.0, index=y_test.index)
+    results["AlwaysChurnBaseline"] = {
+        "Accuracy": float(accuracy_score(y_test, baseline_prediction)),
+        "Precision": float(precision_score(y_test, baseline_prediction, zero_division=0)),
+        "Recall": float(recall_score(y_test, baseline_prediction, zero_division=0)),
+        "F1": float(f1_score(y_test, baseline_prediction, zero_division=0)),
+        "BalancedAccuracy": float(balanced_accuracy_score(y_test, baseline_prediction)),
+        "ROC_AUC": float(roc_auc_score(y_test, baseline_scores)),
+        "AveragePrecision": float(average_precision_score(y_test, baseline_scores)),
+        "PredictedChurnRate": float(baseline_prediction.mean()),
+    }
     for name, estimator in models.items():
         pipeline = Pipeline([("preprocessor", preprocessor), ("model", estimator)])
         pipeline.fit(X_train, y_train)
@@ -87,12 +106,15 @@ def train_churn_model(cleaned_dir: Path, project_dir: Path) -> dict:
             "Precision": float(precision_score(y_test, prediction, zero_division=0)),
             "Recall": float(recall_score(y_test, prediction, zero_division=0)),
             "F1": float(f1_score(y_test, prediction, zero_division=0)),
+            "BalancedAccuracy": float(balanced_accuracy_score(y_test, prediction)),
             "ROC_AUC": float(roc_auc_score(y_test, proba)),
+            "AveragePrecision": float(average_precision_score(y_test, proba)),
+            "PredictedChurnRate": float(prediction.mean()),
         }
         fitted[name] = pipeline
         probabilities[name] = proba
 
-    best_name = max(results, key=lambda name: results[name]["F1"])
+    best_name = max(fitted, key=lambda name: results[name]["ROC_AUC"])
     best_model = fitted[best_name]
     prediction = best_model.predict(X_test)
     proba = probabilities[best_name]
@@ -131,4 +153,11 @@ def train_churn_model(cleaned_dir: Path, project_dir: Path) -> dict:
             "Importance": estimator,
         }).sort_values("Importance", ascending=False).head(10)
         importance.to_csv(reports_dir / "churn_feature_importance.csv", index=False)
-    return {"results": results, "best_model": best_name, "test_rows": len(X_test)}
+    return {
+        "results": results,
+        "best_model": best_name,
+        "best_model_roc_auc": results[best_name]["ROC_AUC"],
+        "churn_prevalence": float(y.mean()),
+        "eligible_customers": len(frame),
+        "test_rows": len(X_test),
+    }

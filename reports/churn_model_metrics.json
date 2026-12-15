@@ -1,30 +1,52 @@
 {
+  "AlwaysChurnBaseline": {
+    "Accuracy": 0.8851873884592505,
+    "Precision": 0.8851873884592505,
+    "Recall": 1.0,
+    "F1": 0.9390975071000316,
+    "BalancedAccuracy": 0.5,
+    "ROC_AUC": 0.5,
+    "AveragePrecision": 0.8851873884592505,
+    "PredictedChurnRate": 1.0
+  },
   "LogisticRegression": {
-    "Accuracy": 0.5073759499329459,
-    "Precision": 0.887709991158267,
-    "Recall": 0.5073269327943406,
-    "F1": 0.6456591639871383,
-    "ROC_AUC": 0.4974959947667563
+    "Accuracy": 0.5133848899464605,
+    "Precision": 0.8959810874704491,
+    "Recall": 0.5094086021505376,
+    "F1": 0.6495287060839761,
+    "BalancedAccuracy": 0.5267250264638699,
+    "ROC_AUC": 0.5098403810797258,
+    "AveragePrecision": 0.8858310426308167,
+    "PredictedChurnRate": 0.5032718619869125
   },
   "DecisionTree": {
-    "Accuracy": 0.356727760393384,
-    "Precision": 0.8868194842406877,
-    "Recall": 0.31278423446184944,
-    "F1": 0.46245797534553607,
-    "ROC_AUC": 0.5080320105291608
+    "Accuracy": 0.5169541939321832,
+    "Precision": 0.8995271867612293,
+    "Recall": 0.5114247311827957,
+    "F1": 0.6520994001713796,
+    "BalancedAccuracy": 0.5355051117053875,
+    "ROC_AUC": 0.5357488578750906,
+    "AveragePrecision": 0.8935615738870915,
+    "PredictedChurnRate": 0.5032718619869125
   },
   "RandomForest": {
-    "Accuracy": 0.705409029950827,
-    "Precision": 0.8909952606635071,
-    "Recall": 0.7599797877716018,
-    "F1": 0.8202890646304881,
-    "ROC_AUC": 0.5137245339632027
+    "Accuracy": 0.7507436049970255,
+    "Precision": 0.8870383779869659,
+    "Recall": 0.823252688172043,
+    "F1": 0.8539560822586267,
+    "BalancedAccuracy": 0.5074812663658143,
+    "ROC_AUC": 0.48678895760209484,
+    "AveragePrecision": 0.8748273756804171,
+    "PredictedChurnRate": 0.8215348007138608
   },
   "GradientBoosting": {
-    "Accuracy": 0.8851139919535091,
-    "Precision": 0.8850626118067979,
-    "Recall": 1.0,
-    "F1": 0.9390272835112693,
-    "ROC_AUC": 0.5004054196975217
+    "Accuracy": 0.8857822724568709,
+    "Precision": 0.8861740166865316,
+    "Recall": 0.9993279569892473,
+    "F1": 0.9393556538218573,
+    "BalancedAccuracy": 0.5048453256448827,
+    "ROC_AUC": 0.514478522480361,
+    "AveragePrecision": 0.8851104554390649,
+    "PredictedChurnRate": 0.9982153480071386
   }
 }
