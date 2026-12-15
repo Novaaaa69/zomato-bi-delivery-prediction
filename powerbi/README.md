@@ -8,16 +8,14 @@ explore the report.
 
 1. Executive dashboard
 2. Customer Analytics
-3. Resturant Analysis
-4. Delivery Anilyticals
+3. Restaurant Analysis
+4. Delivery Analytics
 5. Sales Dashboard
 6. ML insight Page
 
 The report includes overview, customer, restaurant, delivery, sales, and model
 insight pages. The ML page visualizes the current model outputs; the evaluation
 metrics and limitations are documented in the root README and `reports/`.
-The PBIX page tabs still contain spelling inconsistencies in the restaurant and
-delivery page names; correct them in Power BI Desktop if you continue editing.
 
 ## Source Tables
 
