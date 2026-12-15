@@ -241,6 +241,40 @@
       }
     }
   },
+  "data_quality": {
+    "order_rows": 16863,
+    "delivery_training_rows": 10942,
+    "customer_restaurant_city_match": {
+      "true": 675,
+      "false": 16188,
+      "unknown": 0
+    },
+    "restaurant_partner_city_match": {
+      "true": 676,
+      "false": 16187,
+      "unknown": 0
+    },
+    "order_before_registration": {
+      "true": 4756,
+      "false": 9412,
+      "unknown": 2695
+    },
+    "weather_observation": {
+      "true": 10615,
+      "false": 6248,
+      "unknown": 0
+    },
+    "traffic_observation": {
+      "true": 857,
+      "false": 16006,
+      "unknown": 0
+    },
+    "order_item_cost": {
+      "observed_differences": 16657,
+      "within_2_currency_units": 80,
+      "mean_absolute_difference": 402.26
+    }
+  },
   "eda": {
     "matplotlib_charts": 15,
     "seaborn_charts": 15,
@@ -249,35 +283,35 @@
   "delivery": {
     "results": {
       "LinearRegression": {
-        "MAE": 8.152749621188999,
-        "MSE": 109.29569208660186,
-        "RMSE": 10.45445800061399,
-        "R2": -0.006859890902048971,
-        "CV_RMSE": 10.394379984479322
+        "MAE": 11.866486355977754,
+        "MSE": 244.3896065575765,
+        "RMSE": 15.632965379529775,
+        "R2": -0.009081915292857845,
+        "CV_RMSE": 15.343840563070943
       },
       "DecisionTree": {
-        "MAE": 8.370464835018836,
-        "MSE": 116.26476986231756,
-        "RMSE": 10.782614240633741,
-        "R2": -0.07106081918186713,
-        "CV_RMSE": 11.1501715861463
+        "MAE": 12.464902523724177,
+        "MSE": 277.9810084681774,
+        "RMSE": 16.67276247261315,
+        "R2": -0.14778043301945165,
+        "CV_RMSE": 16.161178292525094
       },
       "RandomForest": {
-        "MAE": 8.18733202398071,
-        "MSE": 110.14240833043128,
-        "RMSE": 10.494875336583625,
-        "R2": -0.014660057666275872,
-        "CV_RMSE": 10.419810632765458
+        "MAE": 11.916454326970157,
+        "MSE": 246.17162174388315,
+        "RMSE": 15.689857288830996,
+        "R2": -0.016439835797777747,
+        "CV_RMSE": 15.37837311653373
       },
       "GradientBoosting": {
-        "MAE": 8.179292672094197,
-        "MSE": 109.8294996535044,
-        "RMSE": 10.47995704444939,
-        "R2": -0.011777462842105901,
-        "CV_RMSE": 10.408487058171003,
-        "TunedCV_RMSE": 10.314123609213437,
-        "TunedRMSE": 10.45059872780932,
-        "TunedR2": -0.0061166615961774085,
+        "MAE": 11.916359383590448,
+        "MSE": 244.20808092482702,
+        "RMSE": 15.62715844051077,
+        "R2": -0.008332398012848463,
+        "CV_RMSE": 15.354396898386279,
+        "TunedCV_RMSE": 15.257942352877516,
+        "TunedRMSE": 15.562773611322713,
+        "TunedR2": -4.073454563702228e-05,
         "BestParams": {
           "model__n_estimators": 100,
           "model__max_depth": 2,
@@ -285,20 +319,20 @@
         }
       },
       "MeanBaseline": {
-        "MAE": 8.154201171103796,
-        "RMSE": 10.42307042953983,
-        "R2": -0.0008231464848467152
+        "MAE": 11.833778324231274,
+        "RMSE": 15.563818618697004,
+        "R2": -0.0001750403004774359
       }
     },
     "best_model": "GradientBoosting",
     "selection_metric": "training_cross_validated_RMSE",
     "baseline": {
-      "MAE": 8.154201171103796,
-      "RMSE": 10.42307042953983,
-      "R2": -0.0008231464848467152
+      "MAE": 11.833778324231274,
+      "RMSE": 15.563818618697004,
+      "R2": -0.0001750403004774359
     },
-    "beats_baseline": false,
-    "test_rows": 1816
+    "beats_baseline": true,
+    "test_rows": 2189
   },
   "churn": {
     "results": {

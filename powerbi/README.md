@@ -17,6 +17,18 @@ The report includes overview, customer, restaurant, delivery, sales, and model
 insight pages. The ML page visualizes the current model outputs; the evaluation
 metrics and limitations are documented in the root README and `reports/`.
 
+After rerunning `python main.py`, refresh the report's CSV queries in Power BI
+Desktop and save the PBIX if its data sources point to these project files.
+Check the source paths first. Missing weather and traffic readings are kept
+blank/unknown and must not be interpreted as clear weather or moderate traffic.
+The refreshed `analytical_base.csv` also includes data-quality flags:
+`CustomerRestaurantCityMatch`, `RestaurantPartnerCityMatch`,
+`OrderBeforeRegistration`, `HasWeatherObservation`, and
+`HasTrafficObservation`. Blank city/registration match flags mean the source
+values were unavailable. See `reports/data_quality_summary.json` for aggregate
+counts; `OrderItemCostAbsDifference` is a comparison metric, not a confirmed
+error, because the meaning of the source cost fields has not been verified.
+
 ## Source Tables
 
 - `data/cleaned/analytical_base.csv`

@@ -1,0 +1,34 @@
+{
+  "order_rows": 16863,
+  "delivery_training_rows": 10942,
+  "customer_restaurant_city_match": {
+    "true": 675,
+    "false": 16188,
+    "unknown": 0
+  },
+  "restaurant_partner_city_match": {
+    "true": 676,
+    "false": 16187,
+    "unknown": 0
+  },
+  "order_before_registration": {
+    "true": 4756,
+    "false": 9412,
+    "unknown": 2695
+  },
+  "weather_observation": {
+    "true": 10615,
+    "false": 6248,
+    "unknown": 0
+  },
+  "traffic_observation": {
+    "true": 857,
+    "false": 16006,
+    "unknown": 0
+  },
+  "order_item_cost": {
+    "observed_differences": 16657,
+    "within_2_currency_units": 80,
+    "mean_absolute_difference": 402.26
+  }
+}

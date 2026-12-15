@@ -19,11 +19,13 @@ from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 
+DELIVERED_STATUSES = ("Delivered", "Delivered Late")
+
+
 def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
     frame = base[
         base["DeliveryTimeMinutes"].notna()
-        & base["OrderStatus"].eq("Delivered")
-        & base["FinalAmount"].notna()
+        & base["OrderStatus"].isin(DELIVERED_STATUSES)
     ].copy()
     features = [
         "TrafficScore", "RainImpact", "PeakHour", "WeekendOrder",
@@ -32,17 +34,18 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         "City_restaurant",
     ]
     available = [column for column in features if column in frame.columns]
-    X = frame[available]
+    X = frame[available].copy()
     y = frame["DeliveryTimeMinutes"].astype(float)
     categorical = X.select_dtypes(include=["object", "string", "category"]).columns.tolist()
+    X[categorical] = X[categorical].astype("string").fillna("Unknown").astype(object)
     numeric = [column for column in available if column not in categorical]
     preprocessor = ColumnTransformer([
         ("numeric", Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
+            ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
             ("scaler", StandardScaler()),
         ]), numeric),
         ("categorical", Pipeline([
-            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("imputer", SimpleImputer(strategy="constant", fill_value="Unknown")),
             ("onehot", OneHotEncoder(handle_unknown="ignore")),
         ]), categorical),
     ])

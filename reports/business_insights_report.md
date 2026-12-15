@@ -4,23 +4,45 @@
 
 The project built a cleaned analytical dataset, 30 exploratory charts, a delivery-time regression comparison, and a 60-day customer churn classifier.
 
+## Data Quality Findings
+
+The delivery training cohort now includes both `Delivered` and `Delivered Late`
+orders with recorded durations, increasing it to 10,942 examples. Missing
+weather and traffic features are retained as unknown rather than being
+misrepresented as no rain or moderate traffic.
+
+The source tables still have serious consistency problems that cannot be
+repaired safely without authoritative values: customer and restaurant cities
+differ on 96.0% of orders; restaurant and delivery-partner cities differ on
+96.0%; and 33.6% of orders with a known registration date predate that date.
+Only about 5% of orders match an exact city/date/hour traffic observation.
+Confirm these fields and their definitions with the data owner before using
+the dataset operationally.
+
+The analytical base now preserves these records and adds per-order flags for
+city agreement, orders predating registration, and matched weather/traffic
+observations. It also includes the absolute difference between `FoodCost` and
+summed order-item prices; this is a comparison value, not a confirmed error
+until the source field definitions are verified. See
+`data_quality_summary.json` for the generated aggregate counts.
+
 ## Delivery Time Findings
 
 The best delivery candidate was **GradientBoosting**, selected using training
 cross-validation RMSE rather than the held-out test set.
 
-- Mean baseline: R2=-0.001, RMSE=10.42 minutes
-- LinearRegression: R2=-0.007, RMSE=10.45 minutes
-- DecisionTree: R2=-0.071, RMSE=10.78 minutes
-- RandomForest: R2=-0.015, RMSE=10.49 minutes
-- GradientBoosting: R2=-0.006 after tuning, RMSE=10.45 minutes
+- Mean baseline: R2=-0.000, RMSE=15.56 minutes
+- LinearRegression: R2=-0.009, RMSE=15.63 minutes
+- DecisionTree: R2=-0.148, RMSE=16.67 minutes
+- RandomForest: R2=-0.016, RMSE=15.69 minutes
+- GradientBoosting: R2 approximately 0.000 after tuning, RMSE=15.56 minutes
 
-The selected candidate is slightly worse than the train-mean baseline on the
-held-out set. It does not meet the PRD targets of R2 >= 0.75 and RMSE <= 6
-minutes and should not be used to predict operational delivery times. The
-current data lacks route distance, preparation-stage, and dispatch signals;
-traffic coverage is also incomplete. Collect time-aligned operational data
-and re-evaluate before deployment.
+The selected candidate is effectively identical to the mean baseline and
+does not meet the PRD targets of R2 >= 0.75 and RMSE <= 6 minutes. The higher
+RMSE than the previous run reflects the inclusion of late deliveries, which
+were previously omitted. The model should not be used to predict operational
+delivery times. Collect reliable route distance, preparation-stage, dispatch,
+and time-aligned traffic data, then re-evaluate on a chronological holdout.
 
 ## Churn Findings
 

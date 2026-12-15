@@ -114,7 +114,7 @@ python main.py
 ```
 
 The pipeline creates cleaned CSVs, 30 EDA charts, model artifacts, prediction
-exports, metrics, and a JSON pipeline summary.
+exports, metrics, a data-quality summary, and a JSON pipeline summary.
 
 ## Key Outputs
 
@@ -131,13 +131,25 @@ exports, metrics, and a JSON pipeline summary.
 - Churn: no useful signal was found. The all-churn baseline has F1
   approximately 0.939, while the best model ROC-AUC is approximately 0.536;
   do not use this model for customer targeting.
-- Delivery: the Gradient Boosting candidate selected by training cross-
-  validation scored R2 approximately -0.006 and RMSE approximately 10.45
-  minutes, slightly worse than the train-mean baseline (R2 approximately
-  -0.001, RMSE approximately 10.42 minutes). It is not a useful predictor.
+- Delivery: the model now includes both `Delivered` and `Delivered Late`
+  orders with a recorded duration (10,942 examples). The tuned Gradient
+  Boosting candidate scored R2 approximately 0.000 and RMSE approximately
+  15.56 minutes, effectively identical to the mean baseline. It is not a
+  useful predictor.
 - The delivery result does not meet the PRD targets of R2 >= 0.75 and
   RMSE <= 6 minutes. Better route distance, preparation, dispatch, and
   time-aligned traffic data are needed before deployment.
+- Data integrity still needs source-owner review: 96% of orders have customer
+  and restaurant cities that differ, 96% have restaurant and delivery-partner
+  cities that differ, and 33.6% of orders with a known registration date
+  predate that date. Only about 5% of orders match an exact city/date/hour
+  traffic observation. Missing traffic and rainfall are now kept as unknown
+  rather than being represented as moderate traffic or no rain.
+- These issues are not silently corrected. `analytical_base.csv` includes
+  row-level city-match, pre-registration, and weather/traffic-observation flags,
+  plus the absolute difference between `FoodCost` and summed order-item prices.
+  `reports/data_quality_summary.json` records aggregate counts; unknown flag
+  values mean the source fields needed for comparison were missing.
 
 ## Power BI
 

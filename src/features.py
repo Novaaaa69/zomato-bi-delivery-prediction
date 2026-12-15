@@ -29,6 +29,34 @@ def build_analytical_base(cleaned_dir: Path) -> pd.DataFrame:
         on="DeliveryPartnerID", how="left", suffixes=("", "_partner"),
     )
 
+    base["RegistrationDate"] = pd.to_datetime(base["RegistrationDate"], errors="coerce")
+    customer_restaurant_known = base["City"].notna() & base["City_restaurant"].notna()
+    base["CustomerRestaurantCityMatch"] = (
+        base["City"].eq(base["City_restaurant"])
+        .where(customer_restaurant_known)
+        .astype("boolean")
+    )
+    restaurant_partner_known = base["City_restaurant"].notna() & base["City_partner"].notna()
+    base["RestaurantPartnerCityMatch"] = (
+        base["City_restaurant"].eq(base["City_partner"])
+        .where(restaurant_partner_known)
+        .astype("boolean")
+    )
+    registration_known = base["OrderDate"].notna() & base["RegistrationDate"].notna()
+    base["OrderBeforeRegistration"] = (
+        base["OrderDate"].lt(base["RegistrationDate"])
+        .where(registration_known)
+        .astype("boolean")
+    )
+
+    item_totals = data["order_items"].groupby("OrderID", as_index=False).agg(
+        OrderItemTotal=("TotalPrice", lambda values: values.sum(min_count=1))
+    )
+    base = base.merge(item_totals, on="OrderID", how="left", validate="one_to_one")
+    base["OrderItemCostAbsDifference"] = (
+        base["FoodCost"] - base["OrderItemTotal"]
+    ).abs()
+
     hour = base["OrderTime"].dt.hour
     base["PeakHour"] = ((hour >= 12) & (hour <= 14) | (hour >= 19) & (hour <= 22)).astype(int)
     base["WeekendOrder"] = base["OrderDate"].dt.weekday.isin([5, 6]).astype(int)
@@ -79,10 +107,11 @@ def build_analytical_base(cleaned_dir: Path) -> pd.DataFrame:
         left_on=["City_restaurant", "OrderDate"], right_on=["WeatherCity", "Date"], how="left",
         validate="many_to_one",
     )
+    base["HasWeatherObservation"] = base["WeatherCity"].notna()
     base["RainImpact"] = pd.cut(
         base["Rainfall"], bins=[-np.inf, 0, 10, 30, np.inf],
         labels=["None", "Light", "Moderate", "Heavy"],
-    ).astype("string").fillna("None")
+    ).astype("string")
 
     traffic = data["traffic"].copy()
     traffic["Date"] = pd.to_datetime(traffic["Date"], errors="coerce")
@@ -108,9 +137,10 @@ def build_analytical_base(cleaned_dir: Path) -> pd.DataFrame:
         right_on=["TrafficCity", "Date", "TrafficHour"], how="left",
         validate="many_to_one",
     )
+    base["HasTrafficObservation"] = base["TrafficCity"].notna()
     base["TrafficScore"] = base["TrafficLevel"].map(
         {"Low": 1, "Moderate": 2, "High": 3, "Severe": 4}
-    ).fillna(2)
+    )
 
     feedback = data["customer_feedback"].groupby("OrderID").agg(
         CustomerRating=("CustomerRating", "mean"),
@@ -124,6 +154,39 @@ def build_analytical_base(cleaned_dir: Path) -> pd.DataFrame:
     if len(base) != len(orders) or not base["OrderID"].is_unique:
         raise ValueError("Analytical base must contain exactly one row per order")
     return base
+
+
+def summarize_data_quality(base: pd.DataFrame) -> dict:
+    def flag_counts(column: str) -> dict[str, int]:
+        values = base[column].astype("boolean")
+        return {
+            "true": int(values.eq(True).sum()),
+            "false": int(values.eq(False).sum()),
+            "unknown": int(values.isna().sum()),
+        }
+
+    cost_difference = base["OrderItemCostAbsDifference"].dropna()
+    delivery_statuses = ("Delivered", "Delivered Late")
+    delivery_rows = base[
+        base["OrderStatus"].isin(delivery_statuses)
+        & base["DeliveryTimeMinutes"].notna()
+    ]
+    return {
+        "order_rows": len(base),
+        "delivery_training_rows": len(delivery_rows),
+        "customer_restaurant_city_match": flag_counts("CustomerRestaurantCityMatch"),
+        "restaurant_partner_city_match": flag_counts("RestaurantPartnerCityMatch"),
+        "order_before_registration": flag_counts("OrderBeforeRegistration"),
+        "weather_observation": flag_counts("HasWeatherObservation"),
+        "traffic_observation": flag_counts("HasTrafficObservation"),
+        "order_item_cost": {
+            "observed_differences": len(cost_difference),
+            "within_2_currency_units": int(cost_difference.le(2).sum()),
+            "mean_absolute_difference": (
+                round(float(cost_difference.mean()), 2) if not cost_difference.empty else None
+            ),
+        },
+    }
 
 
 def save_analytical_base(base: pd.DataFrame, cleaned_dir: Path) -> None:
