@@ -101,10 +101,10 @@ traffic/rain impacts, membership behavior, and cancellation patterns.
 ## Machine Learning Summary
 
 The delivery model compares Linear Regression, Decision Tree, Random Forest,
-and Gradient Boosting with held-out metrics plus cross-validation and tuning
-of the strongest tree-based candidates. The churn model compares Logistic
-Regression, Decision Tree, Random Forest, and Gradient Boosting with
-class-aware training, confusion matrix, ROC curve, and feature importance.
+Gradient Boosting, and XGBoost with a held-out test set and training-only
+cross-validation. The churn model compares Logistic Regression, Decision Tree,
+Random Forest, and Gradient Boosting with class-aware training, confusion
+matrix, ROC curve, and feature importance.
 
 ## Run the Complete Pipeline
 
@@ -132,13 +132,28 @@ exports, metrics, a data-quality summary, and a JSON pipeline summary.
   approximately 0.939, while the best model ROC-AUC is approximately 0.536;
   do not use this model for customer targeting.
 - Delivery: the model now includes both `Delivered` and `Delivered Late`
-  orders with a recorded duration (10,942 examples). The tuned Gradient
-  Boosting candidate scored R2 approximately 0.000 and RMSE approximately
-  15.56 minutes, effectively identical to the mean baseline. It is not a
-  useful predictor.
+  orders with valid durations (10,942 examples). Durations are modeled in the
+  target's stated minutes, consistent with the PRD, although the source has no
+  separate unit dictionary. Nonpositive values (109 completed orders) and
+  values above the configured 300-minute limit (35 completed orders) are
+  excluded from training; `DeliveryTimeRawMinutes` preserves their source
+  values. No upper-tail winsorization is applied. Forty-two completed orders
+  above the descriptive 96-minute Q3+3*IQR fence are flagged but retained.
+- XGBoost had the lowest three-fold training CV RMSE (18.94 minutes), but its
+  held-out RMSE was 19.60 minutes (R2=-0.002), slightly worse than the
+  19.59-minute mean baseline. The 2,179 non-extreme test rows also showed no
+  gain: RMSE 15.29 versus 15.28 for the mean baseline. The full test metrics
+  retain all 10 extreme observations, with the fence calculated on training
+  data only. Log1p target training and additional time/weather/partner
+  features were experimentally compared and did not improve results.
 - The delivery result does not meet the PRD targets of R2 >= 0.75 and
-  RMSE <= 6 minutes. Better route distance, preparation, dispatch, and
-  time-aligned traffic data are needed before deployment.
+  RMSE <= 6 minutes. This is not a useful predictor. Reliable route distance,
+  preparation-stage, dispatch, and time-aligned traffic data are needed before
+  deployment. `reports/pipeline_summary.json` records units/ranges and split
+  diagnostics; `reports/delivery_predictions.csv` includes `OrderID` to verify
+  each actual/predicted row pairing. The random test split was also inspected
+  during exploratory feature/target-transform comparisons; use a new
+  chronological holdout for an unbiased final evaluation.
 - Data integrity still needs source-owner review: 96% of orders have customer
   and restaurant cities that differ, 96% have restaurant and delivery-partner
   cities that differ, and 33.6% of orders with a known registration date
@@ -148,6 +163,8 @@ exports, metrics, a data-quality summary, and a JSON pipeline summary.
 - These issues are not silently corrected. `analytical_base.csv` includes
   row-level city-match, pre-registration, and weather/traffic-observation flags,
   plus the absolute difference between `FoodCost` and summed order-item prices.
+  It also retains `DeliveryTimeRawMinutes` and adds target-range and
+  extreme-duration flags; target-derived flags are for audit, not model inputs.
   `reports/data_quality_summary.json` records aggregate counts; unknown flag
   values mean the source fields needed for comparison were missing.
 

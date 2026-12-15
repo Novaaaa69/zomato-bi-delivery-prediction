@@ -1,6 +1,21 @@
 {
   "order_rows": 16863,
   "delivery_training_rows": 10942,
+  "delivery_target": {
+    "unit": "minutes (source column name and PRD metric; source data dictionary unavailable)",
+    "configured_valid_range_minutes": {
+      "minimum_exclusive": 0,
+      "maximum_inclusive": 300
+    },
+    "completed_orders_with_nonpositive_source_duration": 109,
+    "completed_orders_over_300_minutes": 35,
+    "completed_orders_with_valid_duration": 10942,
+    "extreme_outlier_rule": "greater than cohort Q3 + 3 * IQR; flagged, not dropped",
+    "dataset_extreme_outlier_fence_minutes": 96.0,
+    "completed_orders_flagged_extreme": 42,
+    "source_duration_unknown": 0,
+    "completed_source_duration_out_of_range": 144
+  },
   "customer_restaurant_city_match": {
     "true": 675,
     "false": 16188,

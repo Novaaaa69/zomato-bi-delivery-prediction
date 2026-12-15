@@ -97,11 +97,10 @@ def clean_datasets(frames: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     o = cleaned["orders"]
     o["OrderDate"] = parse_mixed_date(o["OrderDate"])
     o["OrderTime"] = pd.to_datetime(o["OrderTime"].astype("string"), format="%H:%M:%S", errors="coerce").dt.time
-    o["DeliveryTimeMinutes"] = numeric_with_bounds(o["DeliveryTimeMinutes"], 0, 300)
-    delivery_iqr = o["DeliveryTimeMinutes"].quantile(0.75) - o["DeliveryTimeMinutes"].quantile(0.25)
-    delivery_upper = o["DeliveryTimeMinutes"].quantile(0.75) + (3 * delivery_iqr)
-    delivery_cap = max(float(delivery_upper), float(o["DeliveryTimeMinutes"].quantile(0.99)))
-    o["DeliveryTimeMinutes"] = o["DeliveryTimeMinutes"].clip(upper=delivery_cap)
+    o["DeliveryTimeRawMinutes"] = pd.to_numeric(o["DeliveryTimeMinutes"], errors="coerce")
+    o["DeliveryTimeMinutes"] = o["DeliveryTimeRawMinutes"].where(
+        o["DeliveryTimeRawMinutes"].gt(0) & o["DeliveryTimeRawMinutes"].le(300)
+    )
     for column in ("FoodCost", "DeliveryFee", "Discount", "GST", "FinalAmount"):
         o[column] = numeric_with_bounds(o[column], 0)
     o["OrderStatus"] = clean_text(o["OrderStatus"])

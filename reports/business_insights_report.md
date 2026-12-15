@@ -7,9 +7,15 @@ The project built a cleaned analytical dataset, 30 exploratory charts, a deliver
 ## Data Quality Findings
 
 The delivery training cohort now includes both `Delivered` and `Delivered Late`
-orders with recorded durations, increasing it to 10,942 examples. Missing
-weather and traffic features are retained as unknown rather than being
-misrepresented as no rain or moderate traffic.
+orders with valid durations (10,942 examples). Durations are treated as minutes
+based on the target column name and the PRD's stated metric units; no separate
+source data dictionary was provided. The cleaning step preserves parsed source
+values in `DeliveryTimeRawMinutes`, excludes nonpositive and >300-minute
+durations from training, and no longer silently caps high durations.
+There are 109 nonpositive and 35 >300-minute completed-order values. A
+descriptive Q3+3*IQR fence of 96 minutes flags 42 extreme observations, which
+remain in training and full-test evaluation. Missing weather and traffic
+features remain unknown.
 
 The source tables still have serious consistency problems that cannot be
 repaired safely without authoritative values: customer and restaurant cities
@@ -28,21 +34,33 @@ until the source field definitions are verified. See
 
 ## Delivery Time Findings
 
-The best delivery candidate was **GradientBoosting**, selected using training
-cross-validation RMSE rather than the held-out test set.
+The target values and predictions are both in the target's stated minute scale.
+Rows are split with aligned `OrderID`/target indexes, and each scikit-learn
+pipeline fits its imputers, scaler, and encoder within each training fold.
+The test set contains 2,189 rows, including 10 values above the 96-minute
+extreme fence calculated from the training set. Full-test scores retain those
+values; no outliers are clipped from training or test.
 
-- Mean baseline: R2=-0.000, RMSE=15.56 minutes
-- LinearRegression: R2=-0.009, RMSE=15.63 minutes
-- DecisionTree: R2=-0.148, RMSE=16.67 minutes
-- RandomForest: R2=-0.016, RMSE=15.69 minutes
-- GradientBoosting: R2 approximately 0.000 after tuning, RMSE=15.56 minutes
+| Model | Training CV RMSE (min) | Test RMSE (min) | Test R2 |
+|---|---:|---:|---:|
+| Mean baseline | — | 19.59 | -0.000 |
+| LinearRegression | 18.99 | 19.65 | -0.007 |
+| DecisionTree | 20.43 | 20.87 | -0.135 |
+| RandomForest | 19.26 | 19.85 | -0.028 |
+| GradientBoosting | 19.25 | 19.65 | -0.007 |
+| XGBoost | 18.94 | 19.60 | -0.002 |
 
-The selected candidate is effectively identical to the mean baseline and
-does not meet the PRD targets of R2 >= 0.75 and RMSE <= 6 minutes. The higher
-RMSE than the previous run reflects the inclusion of late deliveries, which
-were previously omitted. The model should not be used to predict operational
-delivery times. Collect reliable route distance, preparation-stage, dispatch,
-and time-aligned traffic data, then re-evaluate on a chronological holdout.
+XGBoost was selected by training CV, but its test RMSE (19.60) is slightly
+worse than the mean baseline (19.59); it is not a useful predictor. On the
+2,179 test rows at or below the training-derived extreme fence, RMSE was
+15.29 versus 15.28 for the mean baseline. Log1p-target training and an
+expanded time/weather/partner feature set were also tried; neither improved
+the held-out result. These results miss the PRD targets of R2 >= 0.75 and
+RMSE <= 6 minutes. The model should not be used operationally. Collect
+verified route distance, preparation-stage, dispatch, and time-aligned
+traffic data, then evaluate on a chronological holdout. Since the random test
+split was inspected during exploratory feature and target-transform comparisons,
+these scores are diagnostic rather than a final unbiased estimate.
 
 ## Churn Findings
 

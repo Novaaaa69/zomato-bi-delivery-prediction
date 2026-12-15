@@ -48,6 +48,25 @@ def build_analytical_base(cleaned_dir: Path) -> pd.DataFrame:
         .where(registration_known)
         .astype("boolean")
     )
+    raw_duration = base["DeliveryTimeRawMinutes"]
+    base["DeliveryTimeOutOfRange"] = (
+        raw_duration.le(0) | raw_duration.gt(300)
+    ).where(raw_duration.notna()).astype("boolean")
+
+    completed = base["OrderStatus"].isin(("Delivered", "Delivered Late"))
+    completed_durations = base.loc[completed, "DeliveryTimeMinutes"].dropna()
+    if completed_durations.empty:
+        raise ValueError("No valid completed delivery durations available for quality audit")
+    duration_q1 = completed_durations.quantile(0.25)
+    duration_q3 = completed_durations.quantile(0.75)
+    extreme_duration_fence = duration_q3 + 3 * (duration_q3 - duration_q1)
+    base["DeliveryTimeExtremeOutlier"] = pd.Series(
+        pd.NA, index=base.index, dtype="boolean"
+    )
+    target_observed = completed & base["DeliveryTimeMinutes"].notna()
+    base.loc[target_observed, "DeliveryTimeExtremeOutlier"] = (
+        base.loc[target_observed, "DeliveryTimeMinutes"] > extreme_duration_fence
+    )
 
     item_totals = data["order_items"].groupby("OrderID", as_index=False).agg(
         OrderItemTotal=("TotalPrice", lambda values: values.sum(min_count=1))
@@ -167,13 +186,39 @@ def summarize_data_quality(base: pd.DataFrame) -> dict:
 
     cost_difference = base["OrderItemCostAbsDifference"].dropna()
     delivery_statuses = ("Delivered", "Delivered Late")
-    delivery_rows = base[
-        base["OrderStatus"].isin(delivery_statuses)
-        & base["DeliveryTimeMinutes"].notna()
+    completed = base["OrderStatus"].isin(delivery_statuses)
+    delivery_rows = base[completed & base["DeliveryTimeMinutes"].notna()]
+    source_duration = base["DeliveryTimeRawMinutes"]
+    valid_duration = source_duration.gt(0) & source_duration.le(300)
+    extreme_durations = base.loc[
+        completed & base["DeliveryTimeMinutes"].notna(), "DeliveryTimeMinutes"
     ]
+    duration_q1 = extreme_durations.quantile(0.25)
+    duration_q3 = extreme_durations.quantile(0.75)
+    extreme_duration_fence = duration_q3 + 3 * (duration_q3 - duration_q1)
     return {
         "order_rows": len(base),
         "delivery_training_rows": len(delivery_rows),
+        "delivery_target": {
+            "unit": "minutes (source column name and PRD metric; source data dictionary unavailable)",
+            "configured_valid_range_minutes": {"minimum_exclusive": 0, "maximum_inclusive": 300},
+            "completed_orders_with_nonpositive_source_duration": int(
+                (completed & source_duration.le(0)).sum()
+            ),
+            "completed_orders_over_300_minutes": int(
+                (completed & source_duration.gt(300)).sum()
+            ),
+            "completed_orders_with_valid_duration": len(delivery_rows),
+            "extreme_outlier_rule": "greater than cohort Q3 + 3 * IQR; flagged, not dropped",
+            "dataset_extreme_outlier_fence_minutes": round(float(extreme_duration_fence), 2),
+            "completed_orders_flagged_extreme": int(
+                base["DeliveryTimeExtremeOutlier"].eq(True).sum()
+            ),
+            "source_duration_unknown": int(source_duration.isna().sum()),
+            "completed_source_duration_out_of_range": int(
+                (completed & source_duration.notna() & ~valid_duration).sum()
+            ),
+        },
         "customer_restaurant_city_match": flag_counts("CustomerRestaurantCityMatch"),
         "restaurant_partner_city_match": flag_counts("RestaurantPartnerCityMatch"),
         "order_before_registration": flag_counts("OrderBeforeRegistration"),

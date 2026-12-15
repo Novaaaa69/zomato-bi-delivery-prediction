@@ -17,6 +17,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from xgboost import XGBRegressor
 
 
 DELIVERED_STATUSES = ("Delivered", "Delivered Late")
@@ -54,8 +55,15 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         "DecisionTree": DecisionTreeRegressor(random_state=42, max_depth=10),
         "RandomForest": RandomForestRegressor(n_estimators=80, random_state=42, n_jobs=-1, max_depth=14),
         "GradientBoosting": GradientBoostingRegressor(random_state=42),
+        "XGBoost": XGBRegressor(
+            n_estimators=220, max_depth=2, learning_rate=0.03,
+            subsample=0.85, colsample_bytree=0.85, reg_lambda=5,
+            n_jobs=1, objective="reg:squarederror", random_state=42, verbosity=0,
+        ),
     }
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    if not X_train.index.equals(y_train.index) or not X_test.index.equals(y_test.index):
+        raise ValueError("Delivery features and target are not aligned after splitting")
     results, fitted = {}, {}
     cv = KFold(n_splits=3, shuffle=True, random_state=42)
     for name, estimator in models.items():
@@ -121,14 +129,38 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         "R2": float(r2_score(y_test, baseline_prediction)),
     }
     results["MeanBaseline"] = baseline_metrics
+    training_q1 = float(y_train.quantile(0.25))
+    training_q3 = float(y_train.quantile(0.75))
+    extreme_fence = training_q3 + 3 * (training_q3 - training_q1)
+    typical_test = y_test <= extreme_fence
+    typical_metrics = None
+    if typical_test.any():
+        typical_prediction = prediction[typical_test.to_numpy()]
+        typical_actual = y_test.loc[typical_test].to_numpy()
+        typical_baseline = np.full(len(typical_actual), float(y_train.mean()))
+        typical_metrics = {
+            "rows": int(typical_test.sum()),
+            "MAE": float(mean_absolute_error(typical_actual, typical_prediction)),
+            "RMSE": float(np.sqrt(mean_squared_error(typical_actual, typical_prediction))),
+            "R2": float(r2_score(typical_actual, typical_prediction)),
+            "mean_baseline_RMSE": float(
+                np.sqrt(mean_squared_error(typical_actual, typical_baseline))
+            ),
+        }
     (project_dir / "models").mkdir(parents=True, exist_ok=True)
     joblib.dump(best_model, project_dir / "models" / "delivery_time_best_model.pkl")
     reports_dir = project_dir / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / "delivery_model_metrics.json").write_text(json.dumps(results, indent=2))
-    pd.DataFrame({"Actual": y_test.values, "Predicted": prediction}).to_csv(
-        reports_dir / "delivery_predictions.csv", index=False
-    )
+    prediction_output = pd.DataFrame({
+        "OrderID": frame.loc[X_test.index, "OrderID"].to_numpy(),
+        "Actual": y_test.to_numpy(),
+        "Predicted": prediction,
+        "ExtremeTargetByTrainingFence": y_test.gt(extreme_fence).to_numpy(),
+    })
+    if prediction_output["OrderID"].duplicated().any():
+        raise ValueError("Delivery prediction output contains duplicate order IDs")
+    prediction_output.to_csv(reports_dir / "delivery_predictions.csv", index=False)
     residuals = y_test.values - prediction
     plt.figure(figsize=(8, 5))
     plt.scatter(prediction, residuals, alpha=0.25)
@@ -165,9 +197,31 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         "results": results,
         "best_model": best_name,
         "selection_metric": "training_cross_validated_RMSE",
+        "split_method": "random 80/20, random_state=42",
+        "test_split_used_for_exploratory_feature_and_target_transform_comparisons": True,
         "baseline": baseline_metrics,
         "beats_baseline": baseline_metrics["RMSE"] > results[best_name].get(
             "TunedRMSE", results[best_name]["RMSE"]
         ),
         "test_rows": len(X_test),
+        "target_audit": {
+            "target_column": "DeliveryTimeMinutes",
+            "unit": "minutes (source column name and PRD metric; source data dictionary unavailable)",
+            "configured_valid_range_minutes": {"minimum_exclusive": 0, "maximum_inclusive": 300},
+            "training_rows": len(X_train),
+            "test_rows": len(X_test),
+            "test_actual_range_minutes": [float(y_test.min()), float(y_test.max())],
+            "test_prediction_range_minutes": [float(prediction.min()), float(prediction.max())],
+            "training_extreme_outlier_fence_minutes": round(extreme_fence, 2),
+            "training_rows_above_extreme_fence": int(y_train.gt(extreme_fence).sum()),
+            "test_rows_above_training_fence": int((~typical_test).sum()),
+            "best_model_test_metrics_on_all_rows": {
+                "MAE": float(mean_absolute_error(y_test, prediction)),
+                "RMSE": float(np.sqrt(mean_squared_error(y_test, prediction))),
+                "R2": float(r2_score(y_test, prediction)),
+            },
+            "best_model_test_metrics_on_typical_rows": typical_metrics,
+            "extreme_targets_are_retained_in_training_and_full_test_metrics": True,
+            "prediction_rows_include_order_id": True,
+        },
     }

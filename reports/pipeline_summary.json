@@ -181,7 +181,7 @@
     },
     "orders": {
       "rows": 16863,
-      "columns": 15,
+      "columns": 16,
       "duplicate_rows": 0,
       "missing_cells": 11989,
       "missing_by_column": {
@@ -244,6 +244,21 @@
   "data_quality": {
     "order_rows": 16863,
     "delivery_training_rows": 10942,
+    "delivery_target": {
+      "unit": "minutes (source column name and PRD metric; source data dictionary unavailable)",
+      "configured_valid_range_minutes": {
+        "minimum_exclusive": 0,
+        "maximum_inclusive": 300
+      },
+      "completed_orders_with_nonpositive_source_duration": 109,
+      "completed_orders_over_300_minutes": 35,
+      "completed_orders_with_valid_duration": 10942,
+      "extreme_outlier_rule": "greater than cohort Q3 + 3 * IQR; flagged, not dropped",
+      "dataset_extreme_outlier_fence_minutes": 96.0,
+      "completed_orders_flagged_extreme": 42,
+      "source_duration_unknown": 0,
+      "completed_source_duration_out_of_range": 144
+    },
     "customer_restaurant_city_match": {
       "true": 675,
       "false": 16188,
@@ -283,56 +298,92 @@
   "delivery": {
     "results": {
       "LinearRegression": {
-        "MAE": 11.866486355977754,
-        "MSE": 244.3896065575765,
-        "RMSE": 15.632965379529775,
-        "R2": -0.009081915292857845,
-        "CV_RMSE": 15.343840563070943
+        "MAE": 12.535570991023313,
+        "MSE": 386.00755595196046,
+        "RMSE": 19.647074997361834,
+        "R2": -0.006549041696065405,
+        "CV_RMSE": 18.9936751074039
       },
       "DecisionTree": {
-        "MAE": 12.464902523724177,
-        "MSE": 277.9810084681774,
-        "RMSE": 16.67276247261315,
-        "R2": -0.14778043301945165,
-        "CV_RMSE": 16.161178292525094
+        "MAE": 13.039478432981316,
+        "MSE": 435.4123657089463,
+        "RMSE": 20.866536984103192,
+        "R2": -0.13537647823012988,
+        "CV_RMSE": 20.43173744423594
       },
       "RandomForest": {
-        "MAE": 11.916454326970157,
-        "MSE": 246.17162174388315,
-        "RMSE": 15.689857288830996,
-        "R2": -0.016439835797777747,
-        "CV_RMSE": 15.37837311653373
+        "MAE": 12.69178197939385,
+        "MSE": 394.1535180878279,
+        "RMSE": 19.85329992942805,
+        "R2": -0.027790362636866295,
+        "CV_RMSE": 19.26281007619528
       },
       "GradientBoosting": {
-        "MAE": 11.916359383590448,
-        "MSE": 244.20808092482702,
-        "RMSE": 15.62715844051077,
-        "R2": -0.008332398012848463,
-        "CV_RMSE": 15.354396898386279,
-        "TunedCV_RMSE": 15.257942352877516,
-        "TunedRMSE": 15.562773611322713,
-        "TunedR2": -4.073454563702228e-05,
-        "BestParams": {
-          "model__n_estimators": 100,
-          "model__max_depth": 2,
-          "model__learning_rate": 0.03
-        }
+        "MAE": 12.56440844112646,
+        "MSE": 386.2154802711557,
+        "RMSE": 19.652365767793853,
+        "R2": -0.0070912228554862455,
+        "CV_RMSE": 19.254710653313126
+      },
+      "XGBoost": {
+        "MAE": 12.498698214081772,
+        "MSE": 384.19691632755195,
+        "RMSE": 19.60094172042639,
+        "R2": -0.0018276377994221882,
+        "CV_RMSE": 18.941823656922963
       },
       "MeanBaseline": {
-        "MAE": 11.833778324231274,
-        "RMSE": 15.563818618697004,
-        "R2": -0.0001750403004774359
+        "MAE": 12.484597984469673,
+        "RMSE": 19.585073592399333,
+        "R2": -0.00020621627707573253
       }
     },
-    "best_model": "GradientBoosting",
+    "best_model": "XGBoost",
     "selection_metric": "training_cross_validated_RMSE",
+    "split_method": "random 80/20, random_state=42",
+    "test_split_used_for_exploratory_feature_and_target_transform_comparisons": true,
     "baseline": {
-      "MAE": 11.833778324231274,
-      "RMSE": 15.563818618697004,
-      "R2": -0.0001750403004774359
+      "MAE": 12.484597984469673,
+      "RMSE": 19.585073592399333,
+      "R2": -0.00020621627707573253
     },
-    "beats_baseline": true,
-    "test_rows": 2189
+    "beats_baseline": false,
+    "test_rows": 2189,
+    "target_audit": {
+      "target_column": "DeliveryTimeMinutes",
+      "unit": "minutes (source column name and PRD metric; source data dictionary unavailable)",
+      "configured_valid_range_minutes": {
+        "minimum_exclusive": 0,
+        "maximum_inclusive": 300
+      },
+      "training_rows": 8753,
+      "test_rows": 2189,
+      "test_actual_range_minutes": [
+        8.0,
+        294.0
+      ],
+      "test_prediction_range_minutes": [
+        35.81900405883789,
+        45.182735443115234
+      ],
+      "training_extreme_outlier_fence_minutes": 96.0,
+      "training_rows_above_extreme_fence": 32,
+      "test_rows_above_training_fence": 10,
+      "best_model_test_metrics_on_all_rows": {
+        "MAE": 12.498698214081772,
+        "RMSE": 19.60094172042639,
+        "R2": -0.0018276377994221882
+      },
+      "best_model_test_metrics_on_typical_rows": {
+        "rows": 2179,
+        "MAE": 11.767903928857377,
+        "RMSE": 15.292469749988848,
+        "R2": -0.003208612479828732,
+        "mean_baseline_RMSE": 15.276361575190952
+      },
+      "extreme_targets_are_retained_in_training_and_full_test_metrics": true,
+      "prediction_rows_include_order_id": true
+    }
   },
   "churn": {
     "results": {

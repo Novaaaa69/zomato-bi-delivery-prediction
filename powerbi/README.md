@@ -24,10 +24,14 @@ blank/unknown and must not be interpreted as clear weather or moderate traffic.
 The refreshed `analytical_base.csv` also includes data-quality flags:
 `CustomerRestaurantCityMatch`, `RestaurantPartnerCityMatch`,
 `OrderBeforeRegistration`, `HasWeatherObservation`, and
-`HasTrafficObservation`. Blank city/registration match flags mean the source
-values were unavailable. See `reports/data_quality_summary.json` for aggregate
-counts; `OrderItemCostAbsDifference` is a comparison metric, not a confirmed
-error, because the meaning of the source cost fields has not been verified.
+`HasTrafficObservation`, `DeliveryTimeOutOfRange`, and
+`DeliveryTimeExtremeOutlier`. `DeliveryTimeRawMinutes` preserves the parsed
+source duration, while `DeliveryTimeMinutes` is missing for nonpositive values
+or values above 300 minutes. Extreme-duration flags are target-derived audit
+fields; do not use them as model predictors. See
+`reports/data_quality_summary.json` for aggregate counts;
+`OrderItemCostAbsDifference` is a comparison metric, not a confirmed error,
+because the meaning of the source cost fields has not been verified.
 
 ## Source Tables
 

@@ -62,7 +62,7 @@
   },
   "orders": {
     "rows": 16863,
-    "columns": 15,
+    "columns": 16,
     "duplicate_rows": 0,
     "missing_cells": 11989,
     "missing_by_column": {
