@@ -46,7 +46,7 @@ def refresh_presentation(project_dir: Path) -> None:
     for shape in slide8.shapes:
         replace_shape_text(
             shape,
-            ("Four algorithms compared:", "Best tuned result:", "Best model:"),
+            ("Four algorithms compared:", "Best tuned result:", "Best model:", "Best candidate:"),
             f"Best candidate: {delivery_name} R2={delivery_r2:.3f}, "
             f"RMSE={delivery_rmse:.2f}; mean baseline RMSE={delivery_baseline['RMSE']:.2f} min.",
         )

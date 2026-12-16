@@ -22,10 +22,8 @@ repaired safely without authoritative values: customer and restaurant cities
 differ on 96.0% of orders; restaurant and delivery-partner cities differ on
 96.0%; and 5,624 of 16,863 orders (33.4%) predate the customer's parsed
 registration date. Only about 5% of orders match an exact city/date/hour
-traffic observation. The mixed-date parser was updated to recognize abbreviated
-month names; all non-null customer registration and delivery-partner joining
-dates now parse. Confirm the city and registration fields with the data owner
-before using the dataset operationally.
+traffic observation. Confirm these fields and their definitions with the data
+owner before using the dataset operationally.
 
 The analytical base now preserves these records and adds per-order flags for
 city agreement, orders predating registration, and matched weather/traffic
@@ -37,31 +35,34 @@ until the source field definitions are verified. See
 ## Delivery Time Findings
 
 The target values and predictions are both in the target's stated minute scale.
-The operational candidate uses order-time features only: completed status,
-realized daily weather, and hour-aggregated traffic are excluded. Rows are
-split chronologically by order date, and cross-validation folds keep dates
-together. The 2,201-row holdout begins on 2024-08-07 and includes 11 values
-above the 96-minute extreme fence calculated from the training set. Full-test
-scores retain those values; no outliers are clipped from training or test.
+The operational candidate uses only checkout- and order-time features.
+Completed status is used only to identify records with observed delivery
+durations; it is not a model input. Realized daily weather and hour-aggregated
+traffic are also excluded. Rows are split chronologically by order date, and
+cross-validation folds keep dates together. The 2,201-row holdout begins on
+2024-08-07 and includes 11 values above the 96-minute extreme fence calculated
+from the training set. Full-test scores retain those values; no outliers are
+clipped from training or test.
 
 | Model | Training CV RMSE (min) | Test RMSE (min) | Test R2 |
 |---|---:|---:|---:|
-| Mean baseline | — | 20.40 | -0.000 |
+| Mean baseline | - | 20.40 | -0.000 |
 | LinearRegression | 18.39 | 20.46 | -0.006 |
 | DecisionTree | 22.07 | 20.83 | -0.043 |
 | RandomForest | 18.92 | 20.60 | -0.019 |
 | GradientBoosting | 18.85 | 20.51 | -0.011 |
 | XGBoost | 18.37 | 20.44 | -0.003 |
 
-The order-time XGBoost candidate does not beat the mean baseline and is not
-ready for operational predictions. This holdout was inspected during
-exploratory comparisons, so it is diagnostic rather than an untouched final
-evaluation. A separate retrospective status-conditioned mean benchmark gives
-RMSE 17.58 minutes, MAE 9.29 minutes, and R2 0.257, but it requires final
-`OrderStatus` after delivery and is not a pre-delivery ETA model. Both tracks
-miss the PRD targets for the intended operational prediction. Collect
-verified route distance, preparation-stage, dispatch, and time-aligned
-traffic/forecast data, then evaluate on a new chronological holdout.
+XGBoost was selected by training CV, but its test RMSE (20.44) is slightly
+worse than the mean baseline (20.40); it is not a useful predictor. This
+holdout was inspected during exploratory comparisons, so it is diagnostic
+rather than an untouched final evaluation. A separate retrospective
+status-conditioned mean benchmark gives RMSE 17.58 minutes, MAE 9.29 minutes,
+and R2 0.257, but it requires final `OrderStatus` after delivery and is not a
+pre-delivery ETA model. Both tracks miss the PRD targets of R2 >= 0.75 and
+RMSE <= 6 minutes. Collect verified route distance, preparation-stage,
+dispatch, and time-aligned traffic data, then evaluate on a new untouched
+chronological holdout.
 
 ## Churn Findings
 

@@ -139,38 +139,33 @@ exports, metrics, a data-quality summary, and a JSON pipeline summary.
   excluded from training; `DeliveryTimeRawMinutes` preserves their source
   values. No upper-tail winsorization is applied. Forty-two completed orders
   above the descriptive 96-minute Q3+3*IQR fence are flagged but retained.
-- Delivery inputs now use an explicit pre-outcome feature allowlist. The
-  completed `OrderStatus` is used only to identify records with observed
-  delivery durations; it is not a model input. The model uses a chronological
-  date-based holdout and time-ordered cross-validation.
-- On the current 2,201-row holdout beginning 2024-08-07, XGBoost has RMSE
-  20.44 minutes, MAE 12.40 minutes, and R2 -0.003. The training-mean baseline
-  has RMSE 20.40 minutes, so the model does not beat the baseline. This test
-  period was inspected during exploratory comparisons and is not an untouched
-  final evaluation set.
-- For retrospective analysis only, a separate status-conditioned mean
-  benchmark is evaluated on the same chronological holdout: RMSE 17.58 minutes,
-  MAE 9.29 minutes, and R2 0.257. It requires the observed final `OrderStatus`,
-  so it cannot make a pre-delivery ETA. Metrics and row-level predictions are
-  in `reports/delivery_retrospective_metrics.json` and
+- Delivery inputs use a pre-outcome feature allowlist; final `OrderStatus`,
+  realized weather, hour-aggregated traffic, and other post-outcome fields are
+  not model inputs. Evaluation uses a chronological holdout and date-grouped,
+  time-ordered cross-validation.
+- On the 2,201-row chronological holdout beginning 2024-08-07, XGBoost has
+  RMSE 20.44 minutes, MAE 12.40 minutes, and R2 -0.003. The training-mean
+  baseline has RMSE 20.40 minutes, so the model does not beat the baseline.
+  The holdout was inspected during exploratory comparisons and is diagnostic,
+  not an untouched final evaluation.
+- A separate retrospective benchmark conditioned on final `OrderStatus` has
+  RMSE 17.58 minutes, MAE 9.29 minutes, and R2 0.257. It is only valid after
+  delivery and cannot be used for a pre-delivery ETA. Metrics and predictions
+  are in `reports/delivery_retrospective_metrics.json` and
   `reports/delivery_retrospective_predictions.csv`.
-- The delivery model is explicitly marked `not_ready` in
-  `reports/pipeline_summary.json`. It does not meet the PRD targets of R2 >=
-  0.75 and RMSE <= 6 minutes. The full test metrics retain extreme durations,
-  with the fence calculated on training data only. Reliable route distance,
-  preparation-stage, dispatch, and time-aligned traffic data are needed before
-  deployment. A new future holdout, prediction API, input validation, and
-  production monitoring are also required. `reports/delivery_predictions.csv`
-  includes `OrderID` and order date to verify each actual/predicted pairing.
-- The mixed-date parser now handles abbreviated month names. All customer
-  registration and delivery-partner joining dates present in the raw files
-  are preserved as parsed dates in the cleaned tables.
+- Neither delivery approach meets the PRD targets of R2 >= 0.75 and
+  RMSE <= 6 minutes. The operational candidate is marked not ready in
+  `reports/pipeline_summary.json`. Reliable route distance, preparation-stage,
+  dispatch, and time-aligned traffic data are needed, along with a new
+  untouched future holdout, an API, input validation, and monitoring.
+  `reports/delivery_predictions.csv` includes `OrderID` and order date to
+  verify each actual/predicted pairing.
 - Data integrity still needs source-owner review: 96% of orders have customer
   and restaurant cities that differ, 96% have restaurant and delivery-partner
   cities that differ, and 5,624 of 16,863 orders (33.4%) predate the customer's
-  parsed registration date. Only about 5% of orders match an exact
-  city/date/hour traffic observation. Missing traffic and rainfall are kept as
-  unknown rather than being represented as moderate traffic or no rain.
+  parsed registration date. Only about 5% of orders match an exact city/date/hour
+  traffic observation. Missing traffic and rainfall are now kept as unknown
+  rather than being represented as moderate traffic or no rain.
 - These issues are not silently corrected. `analytical_base.csv` includes
   row-level city-match, pre-registration, and weather/traffic-observation flags,
   plus the absolute difference between `FoodCost` and summed order-item prices.
@@ -178,6 +173,9 @@ exports, metrics, a data-quality summary, and a JSON pipeline summary.
   extreme-duration flags; target-derived flags are for audit, not model inputs.
   `reports/data_quality_summary.json` records aggregate counts; unknown flag
   values mean the source fields needed for comparison were missing.
+- The mixed-date parser supports abbreviated month names. All non-null
+  customer registration and delivery-partner joining dates in the raw files
+  are preserved as parsed dates in the cleaned tables.
 
 ## Power BI
 
