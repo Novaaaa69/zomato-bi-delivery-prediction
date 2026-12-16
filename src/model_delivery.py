@@ -12,7 +12,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.impute import SimpleImputer
-from sklearn.model_selection import train_test_split, cross_val_score, KFold, RandomizedSearchCV
+from sklearn.model_selection import TimeSeriesSplit, cross_val_score, RandomizedSearchCV
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
@@ -21,6 +21,73 @@ from xgboost import XGBRegressor
 
 
 DELIVERED_STATUSES = ("Delivered", "Delivered Late")
+DELIVERY_FEATURES = (
+    "FoodCost", "DeliveryFee", "Discount", "AverageCost",
+    "PeakHour", "WeekendOrder", "OrderHour", "DayOfWeek",
+    "Cuisine", "City_restaurant",
+)
+POST_OUTCOME_FEATURES = {
+    "OrderStatus", "DeliveryTimeMinutes", "DeliveryTimeRawMinutes",
+    "DeliveryTimeExtremeOutlier", "CustomerRating", "DeliveryRating",
+    "FoodRating", "AverageRating", "OrderItemCostAbsDifference",
+    "OrderItemTotal", "RestaurantRevenue", "RestaurantOrderCount",
+    "RestaurantPopularity", "AverageBasketValue", "CustomerLifetimeValue",
+    "OrderFrequency", "DeliveryEfficiency", "AverageDeliveryTime",
+    "Rating_partner", "VehicleType",
+}
+
+
+def _chronological_train_test_split(
+    frame: pd.DataFrame, test_fraction: float = 0.2
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.Timestamp]:
+    if not 0 < test_fraction < 1:
+        raise ValueError("test_fraction must be strictly between 0 and 1")
+    dated = frame.copy()
+    dated["OrderDate"] = pd.to_datetime(dated["OrderDate"], errors="coerce")
+    if dated["OrderDate"].isna().any():
+        raise ValueError("OrderDate must be present and parseable for every delivery row")
+    unique_dates = pd.Index(dated["OrderDate"].dt.normalize().sort_values().unique())
+    if len(unique_dates) < 2:
+        raise ValueError("At least two distinct order dates are required for a chronological split")
+    cutoff_index = min(max(int(len(unique_dates) * (1 - test_fraction)), 1), len(unique_dates) - 1)
+    test_start = pd.Timestamp(unique_dates[cutoff_index])
+    dated = dated.sort_values(["OrderDate", "OrderTime", "OrderID"], kind="mergesort")
+    train = dated[dated["OrderDate"].dt.normalize() < test_start]
+    test = dated[dated["OrderDate"].dt.normalize() >= test_start]
+    if train.empty or test.empty:
+        raise ValueError("Chronological split produced an empty train or test set")
+    return train, test, test_start
+
+
+def _date_grouped_time_splits(
+    frame: pd.DataFrame, n_splits: int = 3
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    order_dates = pd.to_datetime(frame["OrderDate"], errors="coerce")
+    if order_dates.isna().any():
+        raise ValueError("OrderDate must be present and parseable for every delivery row")
+    normalized_dates = order_dates.dt.normalize()
+    unique_dates = pd.Index(normalized_dates.unique()).sort_values()
+    if len(unique_dates) <= n_splits:
+        raise ValueError("Not enough distinct dates for date-grouped time-series validation")
+    splitter = TimeSeriesSplit(n_splits=n_splits)
+    splits = []
+    for train_date_positions, test_date_positions in splitter.split(unique_dates):
+        train_dates = unique_dates[train_date_positions]
+        test_dates = unique_dates[test_date_positions]
+        train_positions = np.flatnonzero(normalized_dates.isin(train_dates).to_numpy())
+        test_positions = np.flatnonzero(normalized_dates.isin(test_dates).to_numpy())
+        splits.append((train_positions, test_positions))
+    return splits
+
+
+def _delivery_features(frame: pd.DataFrame) -> pd.DataFrame:
+    leaked = POST_OUTCOME_FEATURES.intersection(DELIVERY_FEATURES)
+    if leaked:
+        raise ValueError(f"Post-outcome fields cannot be delivery features: {sorted(leaked)}")
+    missing = set(DELIVERY_FEATURES).difference(frame.columns)
+    if missing:
+        raise ValueError(f"Missing required delivery features: {sorted(missing)}")
+    return frame.loc[:, DELIVERY_FEATURES].copy()
 
 
 def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
@@ -28,21 +95,15 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         base["DeliveryTimeMinutes"].notna()
         & base["OrderStatus"].isin(DELIVERED_STATUSES)
     ].copy()
-    features = [
-        "TrafficScore", "RainImpact", "PeakHour", "WeekendOrder",
-        "CustomerTenure", "FinalAmount",
-        "Cuisine", "VehicleType", "WeatherCondition", "TrafficLevel",
-        "City_restaurant",
-        "OrderStatus", "OrderHour", "DayOfWeek",
-        "AverageDeliveryTime", "Rating_partner", "AverageCost",
-        "DeliveryFee",
-    ]
-    available = [column for column in features if column in frame.columns]
-    X = frame[available].copy()
-    y = frame["DeliveryTimeMinutes"].astype(float)
-    categorical = X.select_dtypes(include=["object", "string", "category"]).columns.tolist()
-    X[categorical] = X[categorical].astype("string").fillna("Unknown").astype(object)
-    numeric = [column for column in available if column not in categorical]
+    train_frame, test_frame, test_start = _chronological_train_test_split(frame)
+    X_train = _delivery_features(train_frame)
+    X_test = _delivery_features(test_frame)
+    y_train = train_frame["DeliveryTimeMinutes"].astype(float)
+    y_test = test_frame["DeliveryTimeMinutes"].astype(float)
+    categorical = X_train.select_dtypes(include=["object", "string", "category"]).columns.tolist()
+    X_train[categorical] = X_train[categorical].astype("string").fillna("Unknown").astype(object)
+    X_test[categorical] = X_test[categorical].astype("string").fillna("Unknown").astype(object)
+    numeric = [column for column in DELIVERY_FEATURES if column not in categorical]
     preprocessor = ColumnTransformer([
         ("numeric", Pipeline([
             ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
@@ -64,11 +125,12 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
             n_jobs=1, objective="reg:squarederror", random_state=42, verbosity=0,
         ),
     }
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
     if not X_train.index.equals(y_train.index) or not X_test.index.equals(y_test.index):
         raise ValueError("Delivery features and target are not aligned after splitting")
+    if train_frame["OrderDate"].max() >= test_start:
+        raise ValueError("Training data must end before the chronological test period")
     results, fitted = {}, {}
-    cv = KFold(n_splits=3, shuffle=True, random_state=42)
+    cv = _date_grouped_time_splits(train_frame, n_splits=3)
     for name, estimator in models.items():
         pipeline = Pipeline([("preprocessor", preprocessor), ("model", estimator)])
         pipeline.fit(X_train, y_train)
@@ -156,7 +218,8 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / "delivery_model_metrics.json").write_text(json.dumps(results, indent=2))
     prediction_output = pd.DataFrame({
-        "OrderID": frame.loc[X_test.index, "OrderID"].to_numpy(),
+        "OrderID": test_frame.loc[X_test.index, "OrderID"].to_numpy(),
+        "OrderDate": test_frame.loc[X_test.index, "OrderDate"].dt.strftime("%Y-%m-%d").to_numpy(),
         "Actual": y_test.to_numpy(),
         "Predicted": prediction,
         "ExtremeTargetByTrainingFence": y_test.gt(extreme_fence).to_numpy(),
@@ -200,13 +263,35 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         "results": results,
         "best_model": best_name,
         "selection_metric": "training_cross_validated_RMSE",
-        "split_method": "random 80/20, random_state=42",
-        "test_split_used_for_exploratory_feature_and_target_transform_comparisons": True,
+        "split_method": "chronological 80/20 by distinct order date",
+        "test_start_date": test_start.strftime("%Y-%m-%d"),
+        "cross_validation": "three expanding-window folds grouped by distinct order date",
+        "test_split_used_for_exploratory_feature_comparisons": True,
         "baseline": baseline_metrics,
         "beats_baseline": baseline_metrics["RMSE"] > results[best_name].get(
             "TunedRMSE", results[best_name]["RMSE"]
         ),
         "test_rows": len(X_test),
+        "production_readiness": {
+            "status": "not_ready",
+            "reason": (
+                "Chronological test RMSE does not beat the mean baseline; "
+                "this test period was used during exploratory comparisons; "
+                "no live prediction API, operational event data, or monitoring is implemented."
+            ),
+            "features_exclude_post_outcome_fields": True,
+            "requires_new_untouched_future_holdout": True,
+        },
+        "prediction_contract": {
+            "prediction_point": "order placement using checkout-time and order-time context",
+            "target": "delivery duration in minutes for eventually completed orders",
+            "input_features": list(DELIVERY_FEATURES),
+            "temporal_feature_policy": (
+                "Realized daily weather and hour-aggregated traffic are excluded because "
+                "they may contain information unavailable at order placement."
+            ),
+            "post_outcome_fields_excluded": sorted(POST_OUTCOME_FEATURES),
+        },
         "target_audit": {
             "target_column": "DeliveryTimeMinutes",
             "unit": "minutes (source column name and PRD metric; source data dictionary unavailable)",

@@ -139,23 +139,23 @@ exports, metrics, a data-quality summary, and a JSON pipeline summary.
   excluded from training; `DeliveryTimeRawMinutes` preserves their source
   values. No upper-tail winsorization is applied. Forty-two completed orders
   above the descriptive 96-minute Q3+3*IQR fence are flagged but retained.
-- The historical delivery model now uses the completed `OrderStatus`
-  (`Delivered`/`Delivered Late`) because it substantially separates normal and
-  late durations. `OrderStatus` is only valid for completed-order analysis or
-  backtesting; it must not be used for pre-delivery real-time prediction.
-- The revised held-out result should be compared with the mean baseline in
-  `reports/pipeline_summary.json`. XGBoost now has test RMSE 16.17 minutes,
-  MAE 9.17 minutes, and R2 0.318, versus a 19.59-minute mean-baseline RMSE.
-  The full test metrics retain extreme durations, with the fence calculated
-  on training data only.
-- The delivery result remains below the PRD targets of R2 >= 0.75 and
-  RMSE <= 6 minutes. It is not a useful real-time predictor. Reliable route distance,
+- Delivery inputs now use an explicit pre-outcome feature allowlist. The
+  completed `OrderStatus` is used only to identify records with observed
+  delivery durations; it is not a model input. The model uses a chronological
+  date-based holdout and time-ordered cross-validation.
+- On the current 2,201-row holdout beginning 2024-08-07, XGBoost has RMSE
+  20.44 minutes, MAE 12.40 minutes, and R2 -0.003. The training-mean baseline
+  has RMSE 20.40 minutes, so the model does not beat the baseline. This test
+  period was inspected during exploratory comparisons and is not an untouched
+  final evaluation set.
+- The delivery model is explicitly marked `not_ready` in
+  `reports/pipeline_summary.json`. It does not meet the PRD targets of R2 >=
+  0.75 and RMSE <= 6 minutes. The full test metrics retain extreme durations,
+  with the fence calculated on training data only. Reliable route distance,
   preparation-stage, dispatch, and time-aligned traffic data are needed before
-  deployment. `reports/pipeline_summary.json` records units/ranges and split
-  diagnostics; `reports/delivery_predictions.csv` includes `OrderID` to verify
-  each actual/predicted row pairing. The random test split was also inspected
-  during exploratory feature/target-transform comparisons; use a new
-  chronological holdout for an unbiased final evaluation.
+  deployment. A new future holdout, prediction API, input validation, and
+  production monitoring are also required. `reports/delivery_predictions.csv`
+  includes `OrderID` and order date to verify each actual/predicted pairing.
 - Data integrity still needs source-owner review: 96% of orders have customer
   and restaurant cities that differ, 96% have restaurant and delivery-partner
   cities that differ, and 33.6% of orders with a known registration date
@@ -184,6 +184,10 @@ measures. Open the PBIX in Power BI Desktop to explore the report.
 - Add live traffic and weather feeds.
 - Add scheduled retraining and data-quality monitoring.
 - Publish the dashboard to a governed Power BI workspace.
+- Collect a new untouched future evaluation window and meet agreed business
+  error thresholds before enabling any live predictions.
+- Implement and load-test an API, input validation, model/version logging,
+  monitoring, alerting, and rollback before production deployment.
 
 ## License
 

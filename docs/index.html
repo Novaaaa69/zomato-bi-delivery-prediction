@@ -62,13 +62,13 @@
       </div>
     </section>
     <section>
-      <h2>Delivery model: honest results</h2>
+      <h2>Delivery model: leakage-safe evaluation</h2>
       <div class="grid">
-        <article class="card"><div class="metric">0.318</div><div>held-out R²</div></article>
-        <article class="card"><div class="metric">16.17 min</div><div>held-out RMSE</div></article>
-        <article class="card"><div class="metric">9.17 min</div><div>held-out MAE</div></article>
+        <article class="card"><div class="metric">-0.003</div><div>chronological holdout R²</div></article>
+        <article class="card"><div class="metric">20.44 min</div><div>chronological holdout RMSE</div></article>
+        <article class="card"><div class="metric">12.40 min</div><div>chronological holdout MAE</div></article>
       </div>
-      <p class="note">These metrics are for historical completed-order analysis and use final order status, which distinguishes delivered from late orders. They are not a pre-delivery, real-time prediction. The result remains below the project’s stated target; better route, preparation, and dispatch data are needed.</p>
+      <p class="note">The model excludes completed order status and other post-outcome fields, and uses a time-ordered holdout. Realized daily weather and hour-aggregated traffic are also excluded because they may include information unavailable at order placement. It does not beat the training-mean baseline (20.40-minute RMSE) and is marked not ready for deployment. This evaluation window was used during exploration; a new future holdout, better route/preparation/dispatch data, and a monitored serving API are still required.</p>
       <img src="images/delivery_predicted_vs_actual.png" alt="Scatter plot comparing actual and predicted delivery times">
     </section>
     <section>

@@ -298,57 +298,104 @@
   "delivery": {
     "results": {
       "LinearRegression": {
-        "MAE": 9.218247329671867,
-        "MSE": 262.6068103526598,
-        "RMSE": 16.20514764982596,
-        "R2": 0.3152293802864673,
-        "CV_RMSE": 15.617179085139247
+        "MAE": 12.442482408580053,
+        "MSE": 418.79098602666323,
+        "RMSE": 20.464383353198386,
+        "R2": -0.006280972279068431,
+        "CV_RMSE": 18.389757678479516
       },
       "DecisionTree": {
-        "MAE": 10.225553943702796,
-        "MSE": 441.393848741434,
-        "RMSE": 21.00937525823731,
-        "R2": -0.15097372735501757,
-        "CV_RMSE": 19.997858799055706
+        "MAE": 12.62808894263121,
+        "MSE": 434.02356305556094,
+        "RMSE": 20.83323217975456,
+        "R2": -0.04288217176615383,
+        "CV_RMSE": 22.068691323088302
       },
       "RandomForest": {
-        "MAE": 9.54728243982669,
-        "MSE": 276.68284550765844,
-        "RMSE": 16.633786264938554,
-        "R2": 0.2785248664040829,
-        "CV_RMSE": 15.948652490814085
+        "MAE": 12.528340622153479,
+        "MSE": 424.25169733922513,
+        "RMSE": 20.597371126899304,
+        "R2": -0.01940209969652984,
+        "CV_RMSE": 18.924521126536522
       },
       "GradientBoosting": {
-        "MAE": 9.214389278248055,
-        "MSE": 264.0040277532916,
-        "RMSE": 16.248200754338665,
-        "R2": 0.31158601161670474,
-        "CV_RMSE": 15.776505364983466
+        "MAE": 12.508146163295393,
+        "MSE": 420.70177855126104,
+        "RMSE": 20.51101602922832,
+        "R2": -0.010872270142756157,
+        "CV_RMSE": 18.84761306505128
       },
       "XGBoost": {
-        "MAE": 9.170536440330425,
-        "MSE": 261.54811297002794,
-        "RMSE": 16.172449195159896,
-        "R2": 0.31799002789427433,
-        "CV_RMSE": 15.55228151725301
+        "MAE": 12.398222689734757,
+        "MSE": 417.6136176927752,
+        "RMSE": 20.435596827417967,
+        "R2": -0.0034519635580450014,
+        "CV_RMSE": 18.365382493714687
       },
       "MeanBaseline": {
-        "MAE": 12.484597984469673,
-        "RMSE": 19.585073592399333,
-        "R2": -0.00020621627707573253
+        "MAE": 12.349892907307114,
+        "RMSE": 20.403374807929744,
+        "R2": -0.0002900536690315647
       }
     },
     "best_model": "XGBoost",
     "selection_metric": "training_cross_validated_RMSE",
-    "split_method": "random 80/20, random_state=42",
-    "test_split_used_for_exploratory_feature_and_target_transform_comparisons": true,
+    "split_method": "chronological 80/20 by distinct order date",
+    "test_start_date": "2024-08-07",
+    "cross_validation": "three expanding-window folds grouped by distinct order date",
+    "test_split_used_for_exploratory_feature_comparisons": true,
     "baseline": {
-      "MAE": 12.484597984469673,
-      "RMSE": 19.585073592399333,
-      "R2": -0.00020621627707573253
+      "MAE": 12.349892907307114,
+      "RMSE": 20.403374807929744,
+      "R2": -0.0002900536690315647
     },
-    "beats_baseline": true,
-    "test_rows": 2189,
+    "beats_baseline": false,
+    "test_rows": 2201,
+    "production_readiness": {
+      "status": "not_ready",
+      "reason": "Chronological test RMSE does not beat the mean baseline; this test period was used during exploratory comparisons; no live prediction API, operational event data, or monitoring is implemented.",
+      "features_exclude_post_outcome_fields": true,
+      "requires_new_untouched_future_holdout": true
+    },
+    "prediction_contract": {
+      "prediction_point": "order placement using checkout-time and order-time context",
+      "target": "delivery duration in minutes for eventually completed orders",
+      "input_features": [
+        "FoodCost",
+        "DeliveryFee",
+        "Discount",
+        "AverageCost",
+        "PeakHour",
+        "WeekendOrder",
+        "OrderHour",
+        "DayOfWeek",
+        "Cuisine",
+        "City_restaurant"
+      ],
+      "temporal_feature_policy": "Realized daily weather and hour-aggregated traffic are excluded because they may contain information unavailable at order placement.",
+      "post_outcome_fields_excluded": [
+        "AverageBasketValue",
+        "AverageDeliveryTime",
+        "AverageRating",
+        "CustomerLifetimeValue",
+        "CustomerRating",
+        "DeliveryEfficiency",
+        "DeliveryRating",
+        "DeliveryTimeExtremeOutlier",
+        "DeliveryTimeMinutes",
+        "DeliveryTimeRawMinutes",
+        "FoodRating",
+        "OrderFrequency",
+        "OrderItemCostAbsDifference",
+        "OrderItemTotal",
+        "OrderStatus",
+        "Rating_partner",
+        "RestaurantOrderCount",
+        "RestaurantPopularity",
+        "RestaurantRevenue",
+        "VehicleType"
+      ]
+    },
     "target_audit": {
       "target_column": "DeliveryTimeMinutes",
       "unit": "minutes (source column name and PRD metric; source data dictionary unavailable)",
@@ -356,30 +403,30 @@
         "minimum_exclusive": 0,
         "maximum_inclusive": 300
       },
-      "training_rows": 8753,
-      "test_rows": 2189,
+      "training_rows": 8741,
+      "test_rows": 2201,
       "test_actual_range_minutes": [
         8.0,
-        294.0
+        297.0
       ],
       "test_prediction_range_minutes": [
-        32.509422302246094,
-        67.19146728515625
+        33.86603546142578,
+        46.22568893432617
       ],
       "training_extreme_outlier_fence_minutes": 96.0,
-      "training_rows_above_extreme_fence": 32,
-      "test_rows_above_training_fence": 10,
+      "training_rows_above_extreme_fence": 31,
+      "test_rows_above_training_fence": 11,
       "best_model_test_metrics_on_all_rows": {
-        "MAE": 9.170536440330425,
-        "RMSE": 16.172449195159896,
-        "R2": 0.31799002789427433
+        "MAE": 12.398222689734757,
+        "RMSE": 20.435596827417967,
+        "R2": -0.0034519635580450014
       },
       "best_model_test_metrics_on_typical_rows": {
-        "rows": 2179,
-        "MAE": 8.442776207751011,
-        "RMSE": 10.53339950428237,
-        "R2": 0.5240370977770596,
-        "mean_baseline_RMSE": 15.276361575190952
+        "rows": 2190,
+        "MAE": 11.488719633616268,
+        "RMSE": 14.822172613433022,
+        "R2": -0.013276694879250206,
+        "mean_baseline_RMSE": 14.783825402154893
       },
       "extreme_targets_are_retained_in_training_and_full_test_metrics": true,
       "prediction_rows_include_order_id": true
