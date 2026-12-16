@@ -1,0 +1,10 @@
+{
+  "status": "retrospective_only",
+  "conditioned_on": "Observed OrderStatus, which is known only after delivery",
+  "not_for_pre_delivery_eta": true,
+  "metrics": {
+    "MAE": 9.289226746913403,
+    "RMSE": 17.583270838230934,
+    "R2": 0.25711555208202186
+  }
+}

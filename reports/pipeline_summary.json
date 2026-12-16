@@ -312,7 +312,7 @@
         "CV_RMSE": 22.068691323088302
       },
       "RandomForest": {
-        "MAE": 12.528340622153479,
+        "MAE": 12.528340622153477,
         "MSE": 424.25169733922513,
         "RMSE": 20.597371126899304,
         "R2": -0.01940209969652984,
@@ -348,6 +348,16 @@
       "MAE": 12.349892907307114,
       "RMSE": 20.403374807929744,
       "R2": -0.0002900536690315647
+    },
+    "retrospective_status_conditioned_benchmark": {
+      "status": "retrospective_only",
+      "conditioned_on": "Observed OrderStatus, which is known only after delivery",
+      "not_for_pre_delivery_eta": true,
+      "metrics": {
+        "MAE": 9.289226746913403,
+        "RMSE": 17.583270838230934,
+        "R2": 0.25711555208202186
+      }
     },
     "beats_baseline": false,
     "test_rows": 2201,

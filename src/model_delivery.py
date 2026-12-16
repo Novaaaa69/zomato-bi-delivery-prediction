@@ -90,6 +90,18 @@ def _delivery_features(frame: pd.DataFrame) -> pd.DataFrame:
     return frame.loc[:, DELIVERY_FEATURES].copy()
 
 
+def _status_conditioned_predictions(
+    train_frame: pd.DataFrame, test_frame: pd.DataFrame
+) -> pd.Series:
+    status_means = train_frame.groupby("OrderStatus")["DeliveryTimeMinutes"].mean()
+    return (
+        test_frame["OrderStatus"]
+        .map(status_means)
+        .fillna(train_frame["DeliveryTimeMinutes"].mean())
+        .astype(float)
+    )
+
+
 def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
     frame = base[
         base["DeliveryTimeMinutes"].notna()
@@ -194,6 +206,18 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         "R2": float(r2_score(y_test, baseline_prediction)),
     }
     results["MeanBaseline"] = baseline_metrics
+    status_conditioned_prediction = _status_conditioned_predictions(train_frame, test_frame)
+    status_conditioned_metrics = {
+        "MAE": float(mean_absolute_error(y_test, status_conditioned_prediction)),
+        "RMSE": float(np.sqrt(mean_squared_error(y_test, status_conditioned_prediction))),
+        "R2": float(r2_score(y_test, status_conditioned_prediction)),
+    }
+    retrospective_summary = {
+        "status": "retrospective_only",
+        "conditioned_on": "Observed OrderStatus, which is known only after delivery",
+        "not_for_pre_delivery_eta": True,
+        "metrics": status_conditioned_metrics,
+    }
     training_q1 = float(y_train.quantile(0.25))
     training_q3 = float(y_train.quantile(0.75))
     extreme_fence = training_q3 + 3 * (training_q3 - training_q1)
@@ -217,6 +241,9 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
     reports_dir = project_dir / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / "delivery_model_metrics.json").write_text(json.dumps(results, indent=2))
+    (reports_dir / "delivery_retrospective_metrics.json").write_text(
+        json.dumps(retrospective_summary, indent=2)
+    )
     prediction_output = pd.DataFrame({
         "OrderID": test_frame.loc[X_test.index, "OrderID"].to_numpy(),
         "OrderDate": test_frame.loc[X_test.index, "OrderDate"].dt.strftime("%Y-%m-%d").to_numpy(),
@@ -227,6 +254,16 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
     if prediction_output["OrderID"].duplicated().any():
         raise ValueError("Delivery prediction output contains duplicate order IDs")
     prediction_output.to_csv(reports_dir / "delivery_predictions.csv", index=False)
+    retrospective_output = pd.DataFrame({
+        "OrderID": test_frame.loc[X_test.index, "OrderID"].to_numpy(),
+        "OrderDate": test_frame.loc[X_test.index, "OrderDate"].dt.strftime("%Y-%m-%d").to_numpy(),
+        "ObservedOrderStatus": test_frame.loc[X_test.index, "OrderStatus"].to_numpy(),
+        "Actual": y_test.to_numpy(),
+        "StatusConditionedPredicted": status_conditioned_prediction.to_numpy(),
+    })
+    retrospective_output.to_csv(
+        reports_dir / "delivery_retrospective_predictions.csv", index=False
+    )
     residuals = y_test.values - prediction
     plt.figure(figsize=(8, 5))
     plt.scatter(prediction, residuals, alpha=0.25)
@@ -268,6 +305,7 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         "cross_validation": "three expanding-window folds grouped by distinct order date",
         "test_split_used_for_exploratory_feature_comparisons": True,
         "baseline": baseline_metrics,
+        "retrospective_status_conditioned_benchmark": retrospective_summary,
         "beats_baseline": baseline_metrics["RMSE"] > results[best_name].get(
             "TunedRMSE", results[best_name]["RMSE"]
         ),

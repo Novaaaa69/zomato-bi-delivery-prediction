@@ -69,6 +69,7 @@
         <article class="card"><div class="metric">12.40 min</div><div>chronological holdout MAE</div></article>
       </div>
       <p class="note">The model excludes completed order status and other post-outcome fields, and uses a time-ordered holdout. Realized daily weather and hour-aggregated traffic are also excluded because they may include information unavailable at order placement. It does not beat the training-mean baseline (20.40-minute RMSE) and is marked not ready for deployment. This evaluation window was used during exploration; a new future holdout, better route/preparation/dispatch data, and a monitored serving API are still required.</p>
+      <p class="note">Retrospective-only comparison: when final order status is already known, a status-conditioned baseline gives R² 0.257 and RMSE 17.58 minutes on the same chronological holdout. This is not a pre-delivery ETA. See the <a href="reports/delivery_retrospective_metrics.json">metrics</a> and <a href="reports/delivery_retrospective_predictions.csv">predictions</a>.</p>
       <img src="images/delivery_predicted_vs_actual.png" alt="Scatter plot comparing actual and predicted delivery times">
     </section>
     <section>

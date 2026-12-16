@@ -148,6 +148,12 @@ exports, metrics, a data-quality summary, and a JSON pipeline summary.
   has RMSE 20.40 minutes, so the model does not beat the baseline. This test
   period was inspected during exploratory comparisons and is not an untouched
   final evaluation set.
+- For retrospective analysis only, a separate status-conditioned mean
+  benchmark is evaluated on the same chronological holdout: RMSE 17.58 minutes,
+  MAE 9.29 minutes, and R2 0.257. It requires the observed final `OrderStatus`,
+  so it cannot make a pre-delivery ETA. Metrics and row-level predictions are
+  in `reports/delivery_retrospective_metrics.json` and
+  `reports/delivery_retrospective_predictions.csv`.
 - The delivery model is explicitly marked `not_ready` in
   `reports/pipeline_summary.json`. It does not meet the PRD targets of R2 >=
   0.75 and RMSE <= 6 minutes. The full test metrics retain extreme durations,

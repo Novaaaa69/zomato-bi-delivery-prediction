@@ -8,6 +8,7 @@ from src.model_delivery import (
     _date_grouped_time_splits,
     _chronological_train_test_split,
     _delivery_features,
+    _status_conditioned_predictions,
 )
 
 
@@ -58,6 +59,17 @@ class DeliveryFeatureTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "OrderDate"):
             _chronological_train_test_split(frame)
+
+    def test_retrospective_baseline_uses_training_status_means_only(self):
+        train = pd.DataFrame({
+            "OrderStatus": ["Delivered", "Delivered", "Delivered Late"],
+            "DeliveryTimeMinutes": [30, 40, 60],
+        })
+        test = pd.DataFrame({"OrderStatus": ["Delivered Late", "Unknown"]})
+
+        predictions = _status_conditioned_predictions(train, test)
+
+        self.assertEqual(predictions.tolist(), [60.0, 130 / 3])
 
 
 if __name__ == "__main__":
