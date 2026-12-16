@@ -139,15 +139,17 @@ exports, metrics, a data-quality summary, and a JSON pipeline summary.
   excluded from training; `DeliveryTimeRawMinutes` preserves their source
   values. No upper-tail winsorization is applied. Forty-two completed orders
   above the descriptive 96-minute Q3+3*IQR fence are flagged but retained.
-- XGBoost had the lowest three-fold training CV RMSE (18.94 minutes), but its
-  held-out RMSE was 19.60 minutes (R2=-0.002), slightly worse than the
-  19.59-minute mean baseline. The 2,179 non-extreme test rows also showed no
-  gain: RMSE 15.29 versus 15.28 for the mean baseline. The full test metrics
-  retain all 10 extreme observations, with the fence calculated on training
-  data only. Log1p target training and additional time/weather/partner
-  features were experimentally compared and did not improve results.
-- The delivery result does not meet the PRD targets of R2 >= 0.75 and
-  RMSE <= 6 minutes. This is not a useful predictor. Reliable route distance,
+- The historical delivery model now uses the completed `OrderStatus`
+  (`Delivered`/`Delivered Late`) because it substantially separates normal and
+  late durations. `OrderStatus` is only valid for completed-order analysis or
+  backtesting; it must not be used for pre-delivery real-time prediction.
+- The revised held-out result should be compared with the mean baseline in
+  `reports/pipeline_summary.json`. XGBoost now has test RMSE 16.17 minutes,
+  MAE 9.17 minutes, and R2 0.318, versus a 19.59-minute mean-baseline RMSE.
+  The full test metrics retain extreme durations, with the fence calculated
+  on training data only.
+- The delivery result remains below the PRD targets of R2 >= 0.75 and
+  RMSE <= 6 minutes. It is not a useful real-time predictor. Reliable route distance,
   preparation-stage, dispatch, and time-aligned traffic data are needed before
   deployment. `reports/pipeline_summary.json` records units/ranges and split
   diagnostics; `reports/delivery_predictions.csv` includes `OrderID` to verify

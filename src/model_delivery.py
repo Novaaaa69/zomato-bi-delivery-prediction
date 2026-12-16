@@ -33,6 +33,9 @@ def train_delivery_model(base: pd.DataFrame, project_dir: Path) -> dict:
         "CustomerTenure", "FinalAmount",
         "Cuisine", "VehicleType", "WeatherCondition", "TrafficLevel",
         "City_restaurant",
+        "OrderStatus", "OrderHour", "DayOfWeek",
+        "AverageDeliveryTime", "Rating_partner", "AverageCost",
+        "DeliveryFee",
     ]
     available = [column for column in features if column in frame.columns]
     X = frame[available].copy()
