@@ -131,14 +131,13 @@
       "rows": 11184,
       "columns": 13,
       "duplicate_rows": 0,
-      "missing_cells": 3499,
+      "missing_cells": 1623,
       "missing_by_column": {
         "Gender": 114,
         "Phone": 552,
         "Email": 302,
         "State": 166,
         "Pincode": 261,
-        "RegistrationDate": 1876,
         "PreferredCuisine": 228
       }
     },
@@ -166,9 +165,8 @@
       "rows": 1890,
       "columns": 10,
       "duplicate_rows": 0,
-      "missing_cells": 355,
+      "missing_cells": 27,
       "missing_by_column": {
-        "JoiningDate": 328,
         "AverageDeliveryTime": 27
       }
     },
@@ -270,9 +268,9 @@
       "unknown": 0
     },
     "order_before_registration": {
-      "true": 4756,
-      "false": 9412,
-      "unknown": 2695
+      "true": 5624,
+      "false": 11239,
+      "unknown": 0
     },
     "weather_observation": {
       "true": 10615,

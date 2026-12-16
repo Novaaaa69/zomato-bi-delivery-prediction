@@ -30,7 +30,10 @@ def canonicalize_cities(frames: dict[str, pd.DataFrame]) -> dict[str, pd.DataFra
 def parse_mixed_date(series: pd.Series) -> pd.Series:
     values = clean_text(series)
     parsed = pd.Series(pd.NaT, index=series.index, dtype="datetime64[ns]")
-    formats = ("%Y-%m-%d", "%Y.%m.%d", "%d-%m-%Y", "%d/%m/%Y", "%m/%d/%Y", "%Y/%m/%d")
+    formats = (
+        "%Y-%m-%d", "%Y.%m.%d", "%d-%m-%Y", "%d/%m/%Y",
+        "%m/%d/%Y", "%Y/%m/%d", "%d %b %Y",
+    )
     remaining = pd.Series(True, index=series.index)
     for date_format in formats:
         found = pd.to_datetime(values, format=date_format, errors="coerce")

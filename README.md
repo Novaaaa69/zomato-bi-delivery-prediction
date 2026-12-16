@@ -162,12 +162,15 @@ exports, metrics, a data-quality summary, and a JSON pipeline summary.
   deployment. A new future holdout, prediction API, input validation, and
   production monitoring are also required. `reports/delivery_predictions.csv`
   includes `OrderID` and order date to verify each actual/predicted pairing.
+- The mixed-date parser now handles abbreviated month names. All customer
+  registration and delivery-partner joining dates present in the raw files
+  are preserved as parsed dates in the cleaned tables.
 - Data integrity still needs source-owner review: 96% of orders have customer
   and restaurant cities that differ, 96% have restaurant and delivery-partner
-  cities that differ, and 33.6% of orders with a known registration date
-  predate that date. Only about 5% of orders match an exact city/date/hour
-  traffic observation. Missing traffic and rainfall are now kept as unknown
-  rather than being represented as moderate traffic or no rain.
+  cities that differ, and 5,624 of 16,863 orders (33.4%) predate the customer's
+  parsed registration date. Only about 5% of orders match an exact
+  city/date/hour traffic observation. Missing traffic and rainfall are kept as
+  unknown rather than being represented as moderate traffic or no rain.
 - These issues are not silently corrected. `analytical_base.csv` includes
   row-level city-match, pre-registration, and weather/traffic-observation flags,
   plus the absolute difference between `FoodCost` and summed order-item prices.

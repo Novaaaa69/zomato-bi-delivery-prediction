@@ -27,9 +27,9 @@
     "unknown": 0
   },
   "order_before_registration": {
-    "true": 4756,
-    "false": 9412,
-    "unknown": 2695
+    "true": 5624,
+    "false": 11239,
+    "unknown": 0
   },
   "weather_observation": {
     "true": 10615,

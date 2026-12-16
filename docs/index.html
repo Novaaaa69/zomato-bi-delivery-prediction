@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <base href="/zomato-bi-delivery-prediction/">
   <meta name="description" content="Zomato business intelligence, delivery time analysis, SQL, machine learning, and Power BI dashboard project.">
   <title>Zomato BI &amp; Delivery Analytics</title>
   <style>
@@ -47,8 +46,8 @@
     <p>Explore a data workflow combining SQL, Python, exploratory analysis, delivery-time modeling, churn analysis, and a six-page Power BI dashboard.</p>
     <div class="actions">
       <a class="button primary" href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction">View source on GitHub</a>
-      <a class="button" href="powerbi/zomato_dashboard.pbix">Download Power BI dashboard</a>
-      <a class="button" href="reports/final_presentation.pptx">View final presentation</a>
+      <a class="button" href="https://raw.githubusercontent.com/Novaaaa69/zomato-bi-delivery-prediction/master/powerbi/zomato_dashboard.pbix">Download Power BI dashboard</a>
+      <a class="button" href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction/blob/master/reports/final_presentation.pptx">View final presentation</a>
     </div>
   </header>
   <main>
@@ -69,15 +68,15 @@
         <article class="card"><div class="metric">12.40 min</div><div>chronological holdout MAE</div></article>
       </div>
       <p class="note">The model excludes completed order status and other post-outcome fields, and uses a time-ordered holdout. Realized daily weather and hour-aggregated traffic are also excluded because they may include information unavailable at order placement. It does not beat the training-mean baseline (20.40-minute RMSE) and is marked not ready for deployment. This evaluation window was used during exploration; a new future holdout, better route/preparation/dispatch data, and a monitored serving API are still required.</p>
-      <p class="note">Retrospective-only comparison: when final order status is already known, a status-conditioned baseline gives R² 0.257 and RMSE 17.58 minutes on the same chronological holdout. This is not a pre-delivery ETA. See the <a href="reports/delivery_retrospective_metrics.json">metrics</a> and <a href="reports/delivery_retrospective_predictions.csv">predictions</a>.</p>
-      <img src="images/delivery_predicted_vs_actual.png" alt="Scatter plot comparing actual and predicted delivery times">
+      <p class="note">Retrospective-only comparison: when final order status is already known, a status-conditioned baseline gives R² 0.257 and RMSE 17.58 minutes on the same chronological holdout. This is not a pre-delivery ETA. See the <a href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction/blob/master/reports/delivery_retrospective_metrics.json">metrics</a> and <a href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction/blob/master/reports/delivery_retrospective_predictions.csv">predictions</a>.</p>
+      <img src="https://raw.githubusercontent.com/Novaaaa69/zomato-bi-delivery-prediction/master/images/delivery_predicted_vs_actual.png" alt="Scatter plot comparing actual and predicted delivery times">
     </section>
     <section>
       <h2>Reports and deliverables</h2>
       <div class="grid">
-        <article class="card"><h3>Business insights</h3><p><a href="reports/business_insights_report.pdf">PDF report</a> · <a href="reports/business_insights_report.md">Markdown report</a></p></article>
-        <article class="card"><h3>Exploratory analysis</h3><p><a href="reports/eda_report.pdf">EDA report (PDF)</a> · <a href="reports/eda_report.md">EDA report (Markdown)</a></p></article>
-        <article class="card"><h3>Reproduce the pipeline</h3><p>Install dependencies with <code>pip install -r requirements.txt</code>, then run <code>python main.py</code>. See the <a href="README.md">full README</a>.</p></article>
+        <article class="card"><h3>Business insights</h3><p><a href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction/blob/master/reports/business_insights_report.pdf">PDF report</a> · <a href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction/blob/master/reports/business_insights_report.md">Markdown report</a></p></article>
+        <article class="card"><h3>Exploratory analysis</h3><p><a href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction/blob/master/reports/eda_report.pdf">EDA report (PDF)</a> · <a href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction/blob/master/reports/eda_report.md">EDA report (Markdown)</a></p></article>
+        <article class="card"><h3>Reproduce the pipeline</h3><p>Install dependencies with <code>pip install -r requirements.txt</code>, then run <code>python main.py</code>. See the <a href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction/blob/master/README.md">full README</a>.</p></article>
       </div>
     </section>
   </main>
