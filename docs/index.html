@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/zomato-bi-delivery-prediction/">
+  <meta name="description" content="Zomato business intelligence, delivery time analysis, SQL, machine learning, and Power BI dashboard project.">
+  <title>Zomato BI &amp; Delivery Analytics</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: #101317;
+      color: #f4f4f5;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.6; }
+    a { color: #ff8b72; }
+    .hero {
+      padding: 5rem max(1.5rem, calc((100% - 1080px) / 2));
+      background: radial-gradient(ellipse at 85% 20%, #5b2524 0, transparent 38%), #171b20;
+      border-bottom: 1px solid #30353c;
+    }
+    .eyebrow { color: #ff8b72; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { max-width: 760px; margin: .6rem 0 1rem; font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1.08; }
+    .hero p { max-width: 700px; color: #c3c6cb; font-size: 1.15rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
+    .button { display: inline-block; padding: .7rem 1rem; border: 1px solid #565d66; border-radius: 8px; color: #fff; text-decoration: none; font-weight: 650; }
+    .button.primary { border-color: #e85d45; background: #e85d45; }
+    main { max-width: 1080px; margin: auto; padding: 2rem 1.5rem 4rem; }
+    section { margin: 2.5rem 0; }
+    h2 { font-size: 1.7rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+    .card { padding: 1.2rem; background: #191e24; border: 1px solid #303740; border-radius: 12px; }
+    .card h3 { margin-top: 0; }
+    .metric { color: #ff8b72; font-size: 1.8rem; font-weight: 750; }
+    .note { padding: 1rem 1.2rem; border-left: 4px solid #e8ab57; background: #211f1a; color: #e1ddd5; }
+    img { display: block; width: 100%; height: auto; border: 1px solid #303740; border-radius: 10px; }
+    footer { border-top: 1px solid #303740; padding: 1.5rem; color: #9da3ab; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="eyebrow">End-to-end analytics project</div>
+    <h1>Zomato BI &amp; Delivery Analytics</h1>
+    <p>Explore a data workflow combining SQL, Python, exploratory analysis, delivery-time modeling, churn analysis, and a six-page Power BI dashboard.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction">View source on GitHub</a>
+      <a class="button" href="powerbi/zomato_dashboard.pbix">Download Power BI dashboard</a>
+      <a class="button" href="reports/final_presentation.pptx">View final presentation</a>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>Project at a glance</h2>
+      <div class="grid">
+        <article class="card"><div class="metric">12</div><div>connected source datasets</div></article>
+        <article class="card"><div class="metric">30</div><div>EDA charts produced by the pipeline</div></article>
+        <article class="card"><div class="metric">20+</div><div>SQL business analysis queries</div></article>
+        <article class="card"><div class="metric">6</div><div>Power BI report pages</div></article>
+      </div>
+    </section>
+    <section>
+      <h2>Delivery model: honest results</h2>
+      <div class="grid">
+        <article class="card"><div class="metric">0.318</div><div>held-out R²</div></article>
+        <article class="card"><div class="metric">16.17 min</div><div>held-out RMSE</div></article>
+        <article class="card"><div class="metric">9.17 min</div><div>held-out MAE</div></article>
+      </div>
+      <p class="note">These metrics are for historical completed-order analysis and use final order status, which distinguishes delivered from late orders. They are not a pre-delivery, real-time prediction. The result remains below the project’s stated target; better route, preparation, and dispatch data are needed.</p>
+      <img src="images/delivery_predicted_vs_actual.png" alt="Scatter plot comparing actual and predicted delivery times">
+    </section>
+    <section>
+      <h2>Reports and deliverables</h2>
+      <div class="grid">
+        <article class="card"><h3>Business insights</h3><p><a href="reports/business_insights_report.pdf">PDF report</a> · <a href="reports/business_insights_report.md">Markdown report</a></p></article>
+        <article class="card"><h3>Exploratory analysis</h3><p><a href="reports/eda_report.pdf">EDA report (PDF)</a> · <a href="reports/eda_report.md">EDA report (Markdown)</a></p></article>
+        <article class="card"><h3>Reproduce the pipeline</h3><p>Install dependencies with <code>pip install -r requirements.txt</code>, then run <code>python main.py</code>. See the <a href="README.md">full README</a>.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer>Built as a portfolio and learning project · <a href="https://github.com/Novaaaa69/zomato-bi-delivery-prediction">GitHub repository</a></footer>
+</body>
+</html>
