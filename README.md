@@ -8,6 +8,8 @@ An end-to-end analytics and machine learning project covering database design,
 SQL analysis, Python data processing, exploratory analysis, predictive modeling,
 and executive reporting.
 
+> **Status & Scope:** This repository is an **analytics prototype, not a validated ETA or churn system**. In `reports/pipeline_summary.json`, the operational delivery candidate has `production_readiness.status = "not_ready"` (XGBoost holdout RMSE `20.44` min vs. mean baseline `20.40` min), and the churn model has `ROC-AUC = 0.536`. Do not use either model for live ETA quoting or customer retention targeting.
+
 ## Project Structure
 
 ```text
