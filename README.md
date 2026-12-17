@@ -145,18 +145,28 @@ exports, metrics, a data-quality summary, and a JSON pipeline summary.
   realized weather, hour-aggregated traffic, and other post-outcome fields are
   not model inputs. Evaluation uses a chronological holdout and date-grouped,
   time-ordered cross-validation.
-- On the 2,201-row chronological holdout beginning 2024-08-07, XGBoost has
-  RMSE 20.44 minutes, MAE 12.40 minutes, and R2 -0.003. The training-mean
-  baseline has RMSE 20.40 minutes, so the model does not beat the baseline.
-  The holdout was inspected during exploratory comparisons and is diagnostic,
-  not an untouched final evaluation.
+- On the 2,201-row chronological holdout beginning 2024-08-07 (actual range
+  8.0 to 297.0 minutes), XGBoost predicts a narrow 33.87 to 46.23 minute band
+  and achieves RMSE 20.44 minutes, MAE 12.40 minutes, and R2 -0.003. The
+  training-mean baseline has RMSE 20.40 minutes, so the model does not beat
+  the baseline. Even after excluding the 11 extreme holdout values above the
+  96.0-minute training fence, the 2,190 typical rows still yield RMSE 14.82
+  minutes (MAE 11.49, R2 -0.013) versus a mean baseline RMSE of 14.78 minutes,
+  showing that poor accuracy is not solely caused by extreme outliers. The
+  holdout was inspected during exploratory comparisons and is diagnostic, not an
+  untouched final evaluation.
 - A separate retrospective benchmark conditioned on final `OrderStatus` has
   RMSE 17.58 minutes, MAE 9.29 minutes, and R2 0.257. It is only valid after
   delivery and cannot be used for a pre-delivery ETA. Metrics and predictions
   are in `reports/delivery_retrospective_metrics.json` and
   `reports/delivery_retrospective_predictions.csv`.
 - Neither delivery approach meets the PRD targets of R2 >= 0.75 and
-  RMSE <= 6 minutes. The operational candidate is marked not ready in
+  RMSE <= 6 minutes. Because the source data exhibits high unexplained target
+  variance and synthetic/structural noise (96% city mismatches, 33.4%
+  pre-registration orders, 5.1% hourly traffic match, and missing customer
+  coordinates, prep, and dispatch timestamps), the dataset lacks the underlying
+  signal required to reach the PRD thresholds through modeling changes alone.
+  The operational candidate is marked not ready in
   `reports/pipeline_summary.json`. Reliable route distance, preparation-stage,
   dispatch, and time-aligned traffic data are needed, along with a new
   untouched future holdout, an API, input validation, and monitoring.
